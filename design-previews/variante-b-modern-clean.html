@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Variante B · Modern Clean — Design-Vorschau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  /* ── Farb-Tokens (Departure von Gold/Creme -> kühles Neutral + Blau) ── */
+  --color-primary:      #2563EB;
+  --color-primary-dark: #1D4ED8;
+  --color-bg:           #F8FAFC;
+  --color-surface:      #FFFFFF;
+  --color-surface-alt:  #F1F5F9;
+  --color-border:       #E2E8F0;
+  --color-text:         #0F172A;
+  --color-text-muted:   #64748B;
+  --color-sidebar:      #FFFFFF;
+
+  --status-paid-bg:      #DCFCE7; --status-paid-fg:      #15803D; --status-paid-border:      #16A34A;
+  --status-open-bg:      #FEF3C7; --status-open-fg:      #92400E; --status-open-border:      #D97706;
+  --status-overdue-bg:   #FEE2E2; --status-overdue-fg:   #B91C1C; --status-overdue-border:   #DC2626;
+  --status-cancelled-bg: #F1F5F9; --status-cancelled-fg: #64748B; --status-cancelled-border: #CBD5E1; /* reserviert, aktuell ungenutzt */
+
+  --text-xs:   0.75rem; --text-sm: 0.8125rem; --text-base: 0.875rem; --text-md: 1rem;
+  --text-lg:   1.25rem; --text-xl: 1.5rem;    --text-2xl: 1.875rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px;
+  --space-5: 32px; --space-6: 48px; --space-7: 64px;
+
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-full: 999px;
+
+  --shadow: 0 1px 2px rgba(15,23,42,0.05);
+  --transition: 160ms ease;
+  --sidebar-w: 240px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--color-bg); color: var(--color-text); display: flex; min-height: 100vh; font-size: var(--text-base); }
+h1,h2,h3 { font-family: inherit; font-weight: 600; margin: 0; }
+
+.variant-tag { position: fixed; top: 10px; right: 10px; background: var(--color-primary); color: #fff; padding: 5px 12px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; z-index: 100; box-shadow: var(--shadow); }
+
+/* ── Sidebar: hell statt dunkelbraun, dünner Akzentbalken statt Gold-Fläche ── */
+.sidebar { width: var(--sidebar-w); background: var(--color-sidebar); border-right: 1px solid var(--color-border); position: fixed; top:0; left:0; bottom:0; display: flex; flex-direction: column; padding: var(--space-4) var(--space-3); }
+.sidebar-brand { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); margin-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.sidebar-brand .logo { font-size: var(--text-xl); }
+.sidebar-brand .name { font-weight: 600; font-size: var(--text-md); color: var(--color-text); }
+.sidebar-brand .sub { font-size: var(--text-xs); color: var(--color-text-muted); }
+.nav-group-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); font-weight: 600; padding: var(--space-3) var(--space-2) var(--space-1); }
+.nav-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--color-text-muted); text-decoration: none; font-size: var(--text-sm); font-weight: 500; transition: background var(--transition), color var(--transition), border-color var(--transition); margin-bottom: 2px; border-left: 3px solid transparent; }
+.nav-item svg { width: 16px; height: 16px; }
+.nav-item:hover { background: var(--color-surface-alt); color: var(--color-text); }
+.nav-item.active { background: #EFF6FF; color: var(--color-primary-dark); border-left-color: var(--color-primary); font-weight: 600; }
+.nav-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.main { margin-left: var(--sidebar-w); flex: 1; padding: var(--space-6) var(--space-7); max-width: 1200px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.page-header h2 { font-size: var(--text-xl); }
+.btn { display: inline-flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 600; padding: var(--space-2) var(--space-3); min-height: 40px; cursor: pointer; text-decoration: none; border: none; transition: background var(--transition), border-color var(--transition); }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+.btn-secondary:hover { background: var(--color-surface-alt); }
+.btn-ghost { background: none; color: var(--color-text-muted); }
+.btn-ghost:hover { background: var(--color-surface-alt); }
+.btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.tab-input { display: none; }
+.tab-labels { display: flex; gap: var(--space-4); margin-bottom: var(--space-5); border-bottom: 1px solid var(--color-border); }
+.tab-labels label { padding: var(--space-3) var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#tab1:checked ~ .tab-labels label[for="tab1"],
+#tab2:checked ~ .tab-labels label[for="tab2"],
+#tab3:checked ~ .tab-labels label[for="tab3"] { color: var(--color-primary); border-color: var(--color-primary); }
+.tab-panel { display: none; }
+#tab1:checked ~ .panel-1, #tab2:checked ~ .panel-2, #tab3:checked ~ .panel-3 { display: block; }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); margin-bottom: var(--space-4); box-shadow: var(--shadow); }
+.card-title { font-size: var(--text-md); font-weight: 600; margin-bottom: var(--space-4); }
+
+/* ── Toolbar: Status als Tabs, Zeitraum als Datumsbereich-Popover, aktive Filter als Chips ── */
+.status-tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-4); }
+.status-tabs span { padding: var(--space-2) var(--space-1) var(--space-3); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-muted); border-bottom: 2px solid transparent; cursor: pointer; }
+.status-tabs span.active { color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+.toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.search-input { flex: 1; min-width: 220px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-base); font-family: inherit; min-height: 40px; background: var(--color-surface-alt); }
+.search-input:focus { outline: none; border-color: var(--color-primary); background: var(--color-surface); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+.date-range-btn { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); font-weight: 500; color: var(--color-text); background: var(--color-surface); min-height: 40px; }
+.sort-select { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); min-height: 40px; background: var(--color-surface); }
+.btn-export { margin-left: auto; }
+
+.filter-chips { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: #EFF6FF; color: var(--color-primary-dark); border-radius: var(--radius-full); padding: 4px 6px 4px 12px; font-size: var(--text-xs); font-weight: 600; }
+.chip button { border: none; background: none; color: inherit; cursor: pointer; font-size: 0.9rem; width:18px; height:18px; border-radius: 50%; }
+.chip button:hover { background: rgba(37,99,235,0.15); }
+
+table.data { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+table.data th { text-align: left; padding: var(--space-3); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 600; border-bottom: 1px solid var(--color-border); position: sticky; top:0; background: var(--color-surface); }
+table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); }
+table.data tbody tr:hover { background: var(--color-surface-alt); }
+
+.status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 500; }
+.status-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+.status-dot.paid::before    { background: var(--status-paid-border); }
+.status-dot.open::before    { background: var(--status-open-border); }
+.status-dot.overdue::before { background: var(--status-overdue-border); }
+
+.action-links { display: flex; gap: var(--space-3); }
+.action-links a { color: var(--color-primary); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.action-links a:hover { text-decoration: underline; }
+
+.summary-row { display: flex; gap: var(--space-5); font-size: var(--text-sm); color: var(--color-text-muted); padding: 0 0 var(--space-3); }
+
+.empty-state { text-align: center; padding: var(--space-7) var(--space-5); }
+.empty-state .icon { font-size: 2.4rem; margin-bottom: var(--space-3); opacity: 0.6; }
+.empty-state h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+.empty-state p { color: var(--color-text-muted); margin-bottom: var(--space-4); }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); }
+.form-group { display: flex; flex-direction: column; gap: var(--space-1); }
+.form-group label { font-size: var(--text-sm); font-weight: 500; color: var(--color-text); }
+.form-group input, .form-group select { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-base); font-family: inherit; min-height: 40px; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+.required { color: #DC2626; }
+.toggle-group { display: flex; gap: var(--space-2); }
+.toggle-option { padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-muted); cursor: pointer; min-height: 40px; display:flex; align-items:center; }
+.toggle-option.active { border-color: var(--color-primary); background: #EFF6FF; color: var(--color-primary-dark); }
+</style>
+</head>
+<body>
+<div class="variant-tag">Variante B · Modern Clean</div>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="logo">🏪</span>
+    <div><div class="name">Musterbrot</div><div class="sub">Rechnungsverwaltung</div></div>
+  </div>
+  <div class="nav-group-label">Rechnungswesen</div>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Angebote</a>
+  <a href="#" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Rechnungen</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Kunden</a>
+  <div class="nav-group-label">Betrieb</div>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Artikel</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/></svg>Einkauf</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>Tageskasse</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>Überblick</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Mitarbeiter</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h2>Rechnungen</h2>
+    <a href="#" class="btn btn-primary">+ Neue Rechnung</a>
+  </div>
+
+  <input type="radio" name="tabs" id="tab1" class="tab-input" checked>
+  <input type="radio" name="tabs" id="tab2" class="tab-input">
+  <input type="radio" name="tabs" id="tab3" class="tab-input">
+  <div class="tab-labels">
+    <label for="tab1">Rechnungsliste</label>
+    <label for="tab2">Leerer Zustand</label>
+    <label for="tab3">Rechnung erstellen</label>
+  </div>
+
+  <!-- ═══ PANEL 1: RECHNUNGSLISTE ═══ -->
+  <div class="tab-panel panel-1">
+    <div class="status-tabs">
+      <span class="active">Alle (18)</span><span>Offen (6)</span><span>Bezahlt (11)</span><span>Überfällig (1)</span>
+    </div>
+    <div class="toolbar">
+      <input type="text" class="search-input" placeholder="Suche nach Nr., Kunde, Bestellnr. …" />
+      <button class="date-range-btn">📅 24.06. – 26.07.2026</button>
+      <select class="sort-select"><option>Neueste zuerst</option><option>Älteste zuerst</option></select>
+      <a href="#" class="btn btn-secondary btn-export">⬇ Export (18)</a>
+    </div>
+    <div class="filter-chips">
+      <span class="chip">Q3 2026 <button>✕</button></span>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden">
+      <div class="summary-row" style="padding:16px 20px 0">
+        <span><strong>18</strong> Rechnungen</span>
+        <span>Netto gesamt: <strong>12.480,50 €</strong></span>
+        <span>Brutto gesamt: <strong>13.354,14 €</strong></span>
+      </div>
+      <table class="data" style="padding:0 20px 20px">
+        <thead><tr><th>Nr.</th><th>Datum</th><th>Kunde</th><th class="num">Netto</th><th class="num">Brutto</th><th>Status</th><th>Aktionen</th></tr></thead>
+        <tbody>
+          <tr><td><strong>#231</strong></td><td>24.07.2026</td><td>Musterfirma GmbH</td><td class="num">412,00 €</td><td class="num"><strong>440,84 €</strong></td><td><span class="status-dot open">Offen</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#230</strong></td><td>22.07.2026</td><td>Café Sonnenblick</td><td class="num">128,50 €</td><td class="num"><strong>137,50 €</strong></td><td><span class="status-dot paid">Bezahlt</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#219</strong></td><td>12.06.2026</td><td>Restaurant Alte Mühle</td><td class="num">689,20 €</td><td class="num"><strong>737,44 €</strong></td><td><span class="status-dot overdue">Überfällig</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#229</strong></td><td>19.07.2026</td><td>Kita Regenbogen e.V.</td><td class="num">256,00 €</td><td class="num"><strong>273,92 €</strong></td><td><span class="status-dot paid">Bezahlt</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:8px">Regel „Überfällig": offen &amp; Rechnungsdatum &gt; 30 Tage her — rein visuell abgeleitet, keine neue Datenbank-Spalte.</p>
+  </div>
+
+  <!-- ═══ PANEL 2: LEERER ZUSTAND ═══ -->
+  <div class="tab-panel panel-2">
+    <div class="toolbar">
+      <input type="text" class="search-input" value="Sonnenhof" />
+      <button class="date-range-btn">📅 Ganzes Jahr 2026</button>
+    </div>
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>Keine Treffer für „Sonnenhof"</h3>
+        <p>Es gibt keine Rechnung, die zu deiner Suche und den aktiven Filtern passt.</p>
+        <a href="#" class="btn btn-secondary">Filter zurücksetzen</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 3: RECHNUNG ERSTELLEN ═══ -->
+  <div class="tab-panel panel-3">
+    <div class="card">
+      <h3 class="card-title">Rechnungsdaten</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Rechnung Nr. <span class="required">*</span></label><input type="number" value="232" /></div>
+        <div class="form-group"><label>Datum <span class="required">*</span></label><input type="date" value="2026-07-26" /></div>
+        <div class="form-group"><label>Bestellnummer</label><input type="text" placeholder="z.B. 4500045353" /></div>
+      </div>
+      <div style="margin-top:var(--space-4)">
+        <label style="font-size:var(--text-sm);font-weight:500;display:block;margin-bottom:var(--space-2)">Zahlungsart</label>
+        <div class="toggle-group">
+          <div class="toggle-option active">Überweisung</div>
+          <div class="toggle-option">Barzahlung</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Kunde</h3>
+      <div class="form-group" style="max-width:360px">
+        <label>Kunde auswählen</label>
+        <select><option selected>Musterfirma GmbH</option><option>Café Sonnenblick</option></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Positionen</h3>
+      <table class="data">
+        <thead><tr><th>Artikel</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Gesamt</th></tr></thead>
+        <tbody>
+          <tr><td>Vollkornbrot 1kg</td><td class="num">40</td><td class="num">3,20 €</td><td class="num">128,00 €</td></tr>
+          <tr><td>Brötchen (Kiste à 50)</td><td class="num">4</td><td class="num">22,50 €</td><td class="num">90,00 €</td></tr>
+        </tbody>
+      </table>
+      <a href="#" class="btn btn-secondary" style="margin-top:var(--space-4)">+ Position hinzufügen</a>
+    </div>
+
+    <div style="display:flex;gap:var(--space-3)">
+      <a href="#" class="btn btn-primary">Rechnung speichern</a>
+      <a href="#" class="btn btn-ghost">Abbrechen</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

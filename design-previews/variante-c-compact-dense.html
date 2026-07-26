@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Variante C · Compact Dense — Design-Vorschau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  /* ── Farb-Tokens: Gold bleibt Anker, Rest wird neutraler (Farbe nur für Status/Aktion) ── */
+  --color-primary:      #B8802E;
+  --color-primary-dark: #96681F;
+  --color-bg:           #F7F5F2;
+  --color-surface:      #FFFFFF;
+  --color-surface-alt:  #EFEBE4;
+  --color-border:       #DDD6CB;
+  --color-text:         #241A0E;
+  --color-text-muted:   #6B6257;
+  --color-sidebar:      #241A0E;
+
+  --status-paid-bg:      #E3F6EC; --status-paid-fg:      #0A6B45; --status-paid-border:      #0A6B45;
+  --status-open-bg:      #FFF1D6; --status-open-fg:      #8A5800; --status-open-border:      #C98A1D;
+  --status-overdue-bg:   #FCE4DE; --status-overdue-fg:   #B23A22; --status-overdue-border:   #C94A30;
+  --status-cancelled-bg: #ECEAE6; --status-cancelled-fg: #85796A; --status-cancelled-border: #C7BFAF; /* reserviert, aktuell ungenutzt */
+
+  /* ── Kleinste Typo-Skala der drei Varianten ─────────────── */
+  --text-xs:   0.6875rem; /* 11px */
+  --text-sm:   0.75rem;   /* 12px */
+  --text-base: 0.8125rem; /* 13px */
+  --text-md:   0.875rem;  /* 14px */
+  --text-lg:   1.25rem;   /* 20px */
+  --text-xl:   1.5rem;    /* 24px */
+  --text-2xl:  1.5rem;    /* 24px — bewusst kein 30px-Titel, spart vertikalen Raum */
+
+  /* ── Enge Spacing-Skala ──────────────────────────────────── */
+  --space-1: 2px; --space-2: 4px; --space-3: 8px; --space-4: 12px;
+  --space-5: 16px; --space-6: 24px; --space-7: 32px;
+
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-full: 999px;
+
+  --shadow: none;
+  --transition: 140ms ease;
+  --sidebar-w: 190px;
+  --row-h: 36px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Lato', sans-serif; background: var(--color-bg); color: var(--color-text); display: flex; min-height: 100vh; font-size: var(--text-base); }
+h1,h2,h3 { font-family: 'Lato', sans-serif; font-weight: 700; margin: 0; }
+.brand-serif { font-family: 'Playfair Display', serif; } /* nur noch für den Firmennamen im Rechnungskopf reserviert */
+
+.variant-tag { position: fixed; top: 10px; right: 10px; background: var(--color-primary); color: #fff; padding: 4px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; z-index: 100; }
+
+.sidebar { width: var(--sidebar-w); background: var(--color-sidebar); color: #fff; position: fixed; top:0; left:0; bottom:0; display: flex; flex-direction: column; padding: var(--space-4) var(--space-2); border-right: 1px solid var(--color-border); }
+.sidebar-brand { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: var(--space-3); }
+.sidebar-brand .logo { font-size: var(--text-lg); }
+.sidebar-brand .name { font-weight: 700; color: var(--color-primary); font-size: var(--text-md); line-height: 1.15; }
+.sidebar-brand .sub { font-size: var(--text-xs); color: rgba(255,255,255,0.4); }
+.nav-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: rgba(255,255,255,0.72); text-decoration: none; font-size: var(--text-sm); font-weight: 600; transition: background var(--transition); margin-bottom: 1px; min-height: 36px; }
+.nav-item svg { width: 14px; height: 14px; }
+.nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-item.active { background: var(--color-primary); color: #fff; }
+.nav-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.main { margin-left: var(--sidebar-w); flex: 1; padding: var(--space-5) var(--space-6); max-width: 1280px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.page-header h2 { font-size: var(--text-xl); }
+.btn { display: inline-flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; padding: var(--space-2) var(--space-4); min-height: 40px; cursor: pointer; text-decoration: none; border: none; }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+.btn-secondary:hover { background: var(--color-surface-alt); }
+.btn-ghost { background: none; color: var(--color-text-muted); }
+.btn:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+
+.tab-input { display: none; }
+.tab-labels { display: flex; gap: var(--space-3); margin-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.tab-labels label { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#tab1:checked ~ .tab-labels label[for="tab1"],
+#tab2:checked ~ .tab-labels label[for="tab2"],
+#tab3:checked ~ .tab-labels label[for="tab3"] { color: var(--color-primary-dark); border-color: var(--color-primary); }
+.tab-panel { display: none; }
+#tab1:checked ~ .panel-1, #tab2:checked ~ .panel-2, #tab3:checked ~ .panel-3 { display: block; }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-3); }
+.card-title { font-size: var(--text-md); font-weight: 700; margin-bottom: var(--space-3); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── Dichte Ein-Zeilen-Toolbar: Dropdown statt Pillreihen, Icon-Toggles statt Segmented ── */
+.toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.search-input { flex: 1; min-width: 160px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-base); font-family: inherit; height: 32px; }
+.search-input:focus { outline: none; border-color: var(--color-primary); }
+.period-select { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-2); font-size: var(--text-sm); height: 32px; background: var(--color-surface); font-weight: 700; color: var(--color-text); }
+.icon-toggles { display: inline-flex; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; }
+.icon-toggles button { border: none; background: var(--color-surface); padding: 0 var(--space-3); height: 32px; font-size: var(--text-xs); font-weight: 700; color: var(--color-text-muted); cursor: pointer; border-right: 1px solid var(--color-border); min-width: 40px; }
+.icon-toggles button:last-child { border-right: none; }
+.icon-toggles button.active.paid    { background: var(--status-paid-bg);    color: var(--status-paid-fg); }
+.icon-toggles button.active.open    { background: var(--status-open-bg);    color: var(--status-open-fg); }
+.icon-toggles button.active.overdue { background: var(--status-overdue-bg); color: var(--status-overdue-fg); }
+.icon-toggles button.active.all     { background: var(--color-surface-alt); color: var(--color-text); }
+.filter-more { border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); height: 32px; padding: 0 var(--space-3); font-size: var(--text-xs); font-weight: 700; color: var(--color-text-muted); cursor: pointer; display:inline-flex; align-items:center; gap:4px; }
+.filter-more .count { background: var(--color-primary); color: #fff; border-radius: 50%; width: 15px; height: 15px; font-size: 9px; display:inline-flex; align-items:center; justify-content:center; }
+.btn-export-sm { margin-left: auto; height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-text); color: #fff; font-size: var(--text-xs); font-weight: 700; display:inline-flex; align-items:center; gap:4px; text-decoration:none; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+table.data th { text-align: left; padding: var(--space-2) var(--space-3); background: var(--color-surface-alt); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 700; position: sticky; top:0; height: 30px; }
+table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); height: var(--row-h); }
+table.data tbody tr:nth-child(even) { background: var(--color-surface-alt); }
+table.data tbody tr:hover { background: #FBF3E6; }
+
+.status-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700; border: 1px solid; }
+.status-chip.paid    { background: var(--status-paid-bg);    color: var(--status-paid-fg);    border-color: var(--status-paid-border); }
+.status-chip.open    { background: var(--status-open-bg);    color: var(--status-open-fg);    border-color: var(--status-open-border); }
+.status-chip.overdue { background: var(--status-overdue-bg); color: var(--status-overdue-fg); border-color: var(--status-overdue-border); }
+
+.action-links { display: flex; gap: var(--space-3); }
+.action-links a { color: var(--color-primary-dark); font-size: var(--text-xs); font-weight: 700; text-decoration: none; }
+.action-links a:hover { text-decoration: underline; }
+
+.summary-row { display: flex; gap: var(--space-5); font-size: var(--text-xs); color: var(--color-text-muted); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+
+.empty-state { text-align: center; padding: var(--space-6) var(--space-4); }
+.empty-state .icon { font-size: 2rem; margin-bottom: var(--space-2); }
+.empty-state h3 { font-size: var(--text-md); margin-bottom: var(--space-2); }
+.empty-state p { color: var(--color-text-muted); margin-bottom: var(--space-3); font-size: var(--text-sm); }
+
+/* ── 3-spaltiges Formular statt 2-spaltig: mehr Felder pro Zeile ── */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
+.form-group { display: flex; flex-direction: column; gap: 3px; }
+.form-group label { font-size: var(--text-xs); font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.form-group input, .form-group select { padding: var(--space-2) var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-base); font-family: inherit; height: 36px; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--color-primary); }
+.required { color: #C94A30; }
+.toggle-group { display: inline-flex; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; }
+.toggle-option { padding: var(--space-2) var(--space-4); font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted); cursor: pointer; height: 36px; display:flex; align-items:center; border-right: 1px solid var(--color-border); }
+.toggle-option:last-child { border-right: none; }
+.toggle-option.active { background: var(--color-surface-alt); color: var(--color-text); }
+</style>
+</head>
+<body>
+<div class="variant-tag">Variante C · Compact Dense</div>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="logo">🏪</span>
+    <div><div class="name">Musterbrot</div><div class="sub">Rechnungen</div></div>
+  </div>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Angebote</a>
+  <a href="#" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Rechnungen</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Kunden</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Artikel</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/></svg>Einkauf</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>Tageskasse</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>Überblick</a>
+  <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Mitarbeiter</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h2>Rechnungen</h2>
+    <a href="#" class="btn btn-primary">+ Neue Rechnung</a>
+  </div>
+
+  <input type="radio" name="tabs" id="tab1" class="tab-input" checked>
+  <input type="radio" name="tabs" id="tab2" class="tab-input">
+  <input type="radio" name="tabs" id="tab3" class="tab-input">
+  <div class="tab-labels">
+    <label for="tab1">Rechnungsliste</label>
+    <label for="tab2">Leerer Zustand</label>
+    <label for="tab3">Rechnung erstellen</label>
+  </div>
+
+  <!-- ═══ PANEL 1: RECHNUNGSLISTE ═══ -->
+  <div class="tab-panel panel-1">
+    <div class="toolbar">
+      <input type="text" class="search-input" placeholder="Suche …" />
+      <select class="period-select"><option>Q3 2026</option><option>Q2 2026</option><option>2026 (ganz)</option><option>2025</option></select>
+      <div class="icon-toggles">
+        <button class="active all">Alle</button><button class="open">Offen</button><button class="paid">Bez.</button><button class="overdue">Fäll.</button>
+      </div>
+      <button class="filter-more">⚙ Filter <span class="count">1</span></button>
+      <a href="#" class="btn-export-sm">⬇ CSV/PDF (18)</a>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden">
+      <div class="summary-row">
+        <span><strong>18</strong> Rechnungen</span>
+        <span>Netto: <strong>12.480,50 €</strong></span>
+        <span>Brutto: <strong>13.354,14 €</strong></span>
+      </div>
+      <table class="data">
+        <thead><tr><th>Nr.</th><th>Datum</th><th>Kunde</th><th class="num">Netto</th><th class="num">Brutto</th><th>Status</th><th>Aktionen</th></tr></thead>
+        <tbody>
+          <tr><td><strong>#231</strong></td><td>24.07.26</td><td>Musterfirma GmbH</td><td class="num">412,00 €</td><td class="num"><strong>440,84 €</strong></td><td><span class="status-chip open">Offen</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#230</strong></td><td>22.07.26</td><td>Café Sonnenblick</td><td class="num">128,50 €</td><td class="num"><strong>137,50 €</strong></td><td><span class="status-chip paid">Bezahlt</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#219</strong></td><td>12.06.26</td><td>Restaurant Alte Mühle</td><td class="num">689,20 €</td><td class="num"><strong>737,44 €</strong></td><td><span class="status-chip overdue">Überfällig</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#229</strong></td><td>19.07.26</td><td>Kita Regenbogen e.V.</td><td class="num">256,00 €</td><td class="num"><strong>273,92 €</strong></td><td><span class="status-chip paid">Bezahlt</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#228</strong></td><td>15.07.26</td><td>Evangelische Kirchengem.</td><td class="num">689,20 €</td><td class="num"><strong>737,44 €</strong></td><td><span class="status-chip open">Offen</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+          <tr><td><strong>#227</strong></td><td>10.07.26</td><td>Deutsche Post</td><td class="num">95,00 €</td><td class="num"><strong>101,65 €</strong></td><td><span class="status-chip paid">Bezahlt</span></td><td><div class="action-links"><a href="#">Ansehen</a><a href="#">PDF</a></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:6px">Regel „Überfällig": offen &amp; Rechnungsdatum &gt; 30 Tage her — rein visuell abgeleitet, keine neue Datenbank-Spalte.</p>
+  </div>
+
+  <!-- ═══ PANEL 2: LEERER ZUSTAND ═══ -->
+  <div class="tab-panel panel-2">
+    <div class="toolbar">
+      <input type="text" class="search-input" value="Sonnenhof" />
+      <select class="period-select"><option>2026 (ganz)</option></select>
+    </div>
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>Keine Treffer für „Sonnenhof"</h3>
+        <p>Filter oder Suchbegriff anpassen.</p>
+        <a href="#" class="btn btn-secondary">Zurücksetzen</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 3: RECHNUNG ERSTELLEN ═══ -->
+  <div class="tab-panel panel-3">
+    <div class="card">
+      <h3 class="card-title">Rechnungsdaten</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Rechnung Nr. <span class="required">*</span></label><input type="number" value="232" /></div>
+        <div class="form-group"><label>Datum <span class="required">*</span></label><input type="date" value="2026-07-26" /></div>
+        <div class="form-group"><label>Lieferdatum</label><input type="date" value="2026-07-26" /></div>
+        <div class="form-group"><label>Bestellnr.</label><input type="text" placeholder="4500045353" /></div>
+        <div class="form-group"><label>Zahlungsart</label>
+          <div class="toggle-group"><div class="toggle-option active">Überw.</div><div class="toggle-option">Bar</div></div>
+        </div>
+        <div class="form-group"><label>Kunde</label><select><option selected>Musterfirma GmbH</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Positionen</h3>
+      <table class="data">
+        <thead><tr><th>Artikel</th><th class="num">Menge</th><th class="num">Preis</th><th class="num">Gesamt</th></tr></thead>
+        <tbody>
+          <tr><td>Vollkornbrot 1kg</td><td class="num">40</td><td class="num">3,20 €</td><td class="num">128,00 €</td></tr>
+          <tr><td>Brötchen (Kiste à 50)</td><td class="num">4</td><td class="num">22,50 €</td><td class="num">90,00 €</td></tr>
+          <tr><td>Sonntagsbrezel</td><td class="num">120</td><td class="num">1,60 €</td><td class="num">192,00 €</td></tr>
+        </tbody>
+      </table>
+      <a href="#" class="btn btn-secondary" style="margin-top:var(--space-3)">+ Position</a>
+    </div>
+
+    <div style="display:flex;gap:var(--space-3)">
+      <a href="#" class="btn btn-primary">Speichern</a>
+      <a href="#" class="btn btn-ghost">Abbrechen</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
