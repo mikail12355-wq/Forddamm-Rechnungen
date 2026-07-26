@@ -14,7 +14,12 @@ supplierNames.forEach(sup => {
 
 <% if (supplierNames.length === 0) { %>
   <div class="card">
-    <p class="empty-state">Noch keine Produkte. <a href="/einkauf/scan">Erste Rechnung scannen</a></p>
+    <div class="rd-empty-state">
+      <div class="icon">🗂</div>
+      <h3>Noch keine Produkte erfasst</h3>
+      <p>Scanne eine Eingangsrechnung, um automatisch Produkte und Preise zu erfassen.</p>
+      <a href="/einkauf/scan" class="btn-secondary">📷 Erste Rechnung scannen</a>
+    </div>
   </div>
 <% } else { %>
 
