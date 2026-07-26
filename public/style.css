@@ -411,6 +411,7 @@ body {
 .status-badge.overdue { background: var(--status-overdue-bg); color: var(--status-overdue-fg); border-color: var(--status-overdue-border); }
 .status-badge--inline { vertical-align: middle; margin-left: var(--space-2); }
 .text-paid { color: var(--status-paid-fg); font-weight: 600; font-size: var(--text-sm); }
+.text-overdue { color: var(--status-overdue-fg); font-weight: 600; }
 
 /* ─── INVOICE ITEMS FORM ─────────────────────────────────────────────── */
 .items-header {

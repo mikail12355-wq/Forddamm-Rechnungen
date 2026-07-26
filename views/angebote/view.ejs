@@ -62,7 +62,7 @@
         &nbsp;&nbsp;&nbsp;
         <span class="inv-label">Gültig bis:</span>
         <% const today = new Date().toISOString().split('T')[0]; %>
-        <span style="<%= quote.valid_until < today ? 'color:#b91c1c;font-weight:600' : '' %>">
+        <span class="<%= quote.valid_until < today ? 'text-overdue' : '' %>">
           <%= new Date(quote.valid_until).toLocaleDateString('de-DE') %>
         </span>
       <% } %>
@@ -70,53 +70,53 @@
   </div>
 
   <!-- ANGEBOT + Freitext zentriert -->
-  <div style="text-align:center;margin:24px 0 8px">
-    <div style="font-size:2rem;font-weight:700;color:#c8913a;letter-spacing:2px">ANGEBOT</div>
+  <div class="center" style="margin:24px 0 8px">
+    <div style="font-size:var(--text-2xl);font-weight:700;color:var(--color-primary);letter-spacing:2px">ANGEBOT</div>
     <% if (quote.subject && quote.subject.trim()) { %>
-      <div style="font-size:1.15rem;color:#2b1e0f;margin-top:6px"><%= quote.subject %></div>
+      <div style="font-size:var(--text-lg);color:var(--color-text);margin-top:6px"><%= quote.subject %></div>
     <% } %>
   </div>
 
-  <hr style="border:none;border-top:1px solid #d4b896;margin:12px 0 16px" />
+  <hr style="border:none;border-top:1px solid var(--color-border);margin:12px 0 16px" />
 
   <!-- Table -->
   <table class="inv-table">
     <thead>
       <tr>
         <th>Artikel</th>
-        <th style="text-align:center">Menge</th>
-        <th style="text-align:right">Einzelpreis, netto</th>
-        <th style="text-align:right">Gesamtpreis, netto</th>
+        <th class="center">Menge</th>
+        <th class="num">Einzelpreis, netto</th>
+        <th class="num">Gesamtpreis, netto</th>
       </tr>
     </thead>
     <tbody>
       <% items.forEach(item => { %>
       <tr>
         <td><%= item.article_name %></td>
-        <td style="text-align:center"><%= item.quantity %></td>
-        <td style="text-align:right"><%= item.unit_price.toFixed(2).replace('.',',') %> €</td>
-        <td style="text-align:right"><%= (item.quantity * item.unit_price).toFixed(2).replace('.',',') %> €</td>
+        <td class="center"><%= item.quantity %></td>
+        <td class="num"><%= item.unit_price.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= (item.quantity * item.unit_price).toFixed(2).replace('.',',') %> €</td>
       </tr>
       <% }) %>
     </tbody>
     <tfoot>
       <tr class="total-row">
         <td colspan="3">Gesamtbetrag, netto</td>
-        <td style="text-align:right"><%= totalNetto.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= totalNetto.toFixed(2).replace('.',',') %> €</td>
       </tr>
       <tr class="total-row">
         <td colspan="3">+ 7% USt</td>
-        <td style="text-align:right"><%= ust.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= ust.toFixed(2).replace('.',',') %> €</td>
       </tr>
       <tr class="total-row total-final">
         <td colspan="3">Gesamtbetrag, brutto</td>
-        <td style="text-align:right"><%= totalBrutto.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= totalBrutto.toFixed(2).replace('.',',') %> €</td>
       </tr>
     </tfoot>
   </table>
 
   <div class="inv-payment">
-    <p style="color:#6b4c2a;font-style:italic">Dieses Angebot ist freibleibend und unverbindlich.</p>
+    <p style="color:var(--color-accent);font-style:italic">Dieses Angebot ist freibleibend und unverbindlich.</p>
   </div>
 
   <div class="inv-footer">SteuerNr.20/460/01995</div>
