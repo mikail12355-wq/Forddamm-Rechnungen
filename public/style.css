@@ -18,6 +18,15 @@
   --status-overdue-bg:   #fbe2de; --status-overdue-fg:   #b23a22; --status-overdue-border:   #c94a30;
   --status-cancelled-bg: #edeae5; --status-cancelled-fg: #8c8477; --status-cancelled-border: #c9c2b4;
 
+  /* "Warnung/Abzug"-Akzent (z.B. Lottokasse), bisher als #f0a04b/#fffaf4/
+     #e67e22 identisch in 6 Views verstreut (dashboard, mitarbeiter,
+     tageskasse x2, uebersicht) — jetzt eine Quelle. */
+  --color-warn-bg: #fffaf4; --color-warn-border: #f0a04b; --color-warn-fg: #e67e22;
+
+  /* Gewinn/Verlust auf dunklem Grund (Dashboard + Mitarbeiter-Übersicht,
+     identische Werte an beiden Stellen). */
+  --color-profit-pos: #69f0ae; --color-profit-neg: #ff5252;
+
   /* Typografie-Skala (7 Stufen statt der bisherigen ~17 Ad-hoc-Werte) */
   --text-xs:   0.75rem;
   --text-sm:   0.8125rem;
