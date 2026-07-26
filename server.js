@@ -33,6 +33,9 @@ app.use((req, res, next) => {
   res.locals.error = req.flash('error');
   res.locals.user = req.session.user || null;
   res.locals.company = req.session.user?.company || null;
+  // Aktiver Sidebar-Eintrag aus dem URL-Pfad (statt fragilem title.includes(...)
+  // im Template) — deckt sich mit den Mount-Präfixen weiter unten.
+  res.locals.activeNav = req.path.split('/')[1] || 'dashboard';
   if (req.session.user?.company_id) {
     req.db = getCompanyDb(req.session.user.company_id);
   }
