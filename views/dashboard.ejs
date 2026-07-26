@@ -3,48 +3,40 @@
   <a href="/rechnungen/neu" class="btn-primary">+ Neue Rechnung</a>
 </div>
 
-<!-- ── FILTER BAR ─────────────────────────────────────────────────── -->
-<div class="filter-bar">
+<!-- ── ZEITRAUM-POPOVER (ersetzt 3 gestapelte Filter-Zeilen) ───────── -->
+<div class="toolbar">
+  <div class="period-popover">
+    <input type="checkbox" id="period-toggle" class="period-toggle" />
+    <label for="period-toggle" class="period-btn">📅 <%= periodLabel %> ▾</label>
+    <div class="period-panel">
+      <div class="period-row-label">Jahr</div>
+      <div class="period-pills">
+        <a href="/dashboard?all=1" class="rd-pill <%= filter.year === 'all' ? 'active' : '' %>">Alle</a>
+        <% availableYears.forEach(y => { %>
+          <a href="/dashboard?year=<%= y %>"
+             class="rd-pill <%= filter.year == y && !filter.month && !filter.quarter ? 'active' : '' %>"><%= y %></a>
+        <% }) %>
+      </div>
 
-  <!-- Jahre -->
-  <div class="filter-group">
-    <span class="filter-label">Jahr</span>
-    <a href="/dashboard?all=1" class="filter-pill <%= filter.year === 'all' ? 'active' : '' %>">Alle</a>
-    <% availableYears.forEach(y => { %>
-      <a href="/dashboard?year=<%= y %>"
-         class="filter-pill <%= filter.year == y && !filter.month && !filter.quarter ? 'active' : '' %>">
-        <%= y %>
-      </a>
-    <% }) %>
-  </div>
+      <% if (filter.year !== 'all') { %>
+      <div class="period-row-label">Quartal</div>
+      <div class="period-pills">
+        <% [1,2,3,4].forEach(q => { %>
+          <a href="/dashboard?year=<%= filter.year %>&quarter=<%= q %>"
+             class="rd-pill <%= filter.quarter === q ? 'active' : '' %>">Q<%= q %></a>
+        <% }) %>
+      </div>
 
-  <% if (filter.year !== 'all') { %>
-
-  <!-- Quartale -->
-  <div class="filter-group">
-    <span class="filter-label">Quartal</span>
-    <% [1,2,3,4].forEach(q => { %>
-      <a href="/dashboard?year=<%= filter.year %>&quarter=<%= q %>"
-         class="filter-pill <%= filter.quarter === q ? 'active' : '' %>">
-        Q<%= q %>
-      </a>
-    <% }) %>
-  </div>
-
-  <!-- Monate -->
-  <div class="filter-group">
-    <span class="filter-label">Monat</span>
-    <div class="filter-months">
-      <% monthNames.forEach((m, i) => { %>
-        <a href="/dashboard?year=<%= filter.year %>&month=<%= i+1 %>"
-           class="filter-pill <%= filter.month === i+1 ? 'active' : '' %>">
-          <%= m %>
-        </a>
-      <% }) %>
+      <div class="period-row-label">Monat</div>
+      <div class="period-pills">
+        <% monthNames.forEach((m, i) => { %>
+          <a href="/dashboard?year=<%= filter.year %>&month=<%= i+1 %>"
+             class="rd-pill <%= filter.month === i+1 ? 'active' : '' %>"><%= m.slice(0,3) %></a>
+        <% }) %>
+      </div>
+      <% } %>
     </div>
   </div>
-
-  <% } %>
 </div>
 
 <!-- ── STATS ──────────────────────────────────────────────────────── -->
@@ -137,16 +129,22 @@
     <a href="/rechnungen" class="link">Alle anzeigen →</a>
   </div>
   <% if (latestInvoices.length === 0) { %>
-    <p class="empty-state">Keine Rechnungen im gewählten Zeitraum.</p>
+    <div class="rd-empty-state">
+      <div class="icon">🧾</div>
+      <h3>Keine Rechnungen im gewählten Zeitraum</h3>
+      <p>Wähle oben einen anderen Zeitraum oder lege eine neue Rechnung an.</p>
+      <a href="/rechnungen/neu" class="btn-secondary">+ Neue Rechnung</a>
+    </div>
   <% } else { %>
-  <table class="data-table">
+  <div class="rd-table-scroll">
+  <table class="rd-table">
     <thead>
       <tr>
         <th>Nr.</th>
         <th>Datum</th>
         <th>Kunde</th>
-        <th>Netto</th>
-        <th>Brutto</th>
+        <th class="num">Netto</th>
+        <th class="num">Brutto</th>
         <th></th>
       </tr>
     </thead>
@@ -159,13 +157,14 @@
         <td><strong>#<%= inv.invoice_number %></strong></td>
         <td><%= new Date(inv.date).toLocaleDateString('de-DE') %></td>
         <td><%= inv.customer_name || '—' %></td>
-        <td><%= netto.toFixed(2).replace('.',',') %> €</td>
-        <td><strong><%= brutto.toFixed(2).replace('.',',') %> €</strong></td>
+        <td class="num"><%= netto.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><strong><%= brutto.toFixed(2).replace('.',',') %> €</strong></td>
         <td><a href="/rechnungen/<%= inv.id %>" class="link">Öffnen →</a></td>
       </tr>
       <% }) %>
     </tbody>
   </table>
+  </div>
   <% } %>
 </div>
 
