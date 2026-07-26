@@ -412,6 +412,10 @@ body {
 .status-badge--inline { vertical-align: middle; margin-left: var(--space-2); }
 .text-paid { color: var(--status-paid-fg); font-weight: 600; font-size: var(--text-sm); }
 .text-overdue { color: var(--status-overdue-fg); font-weight: 600; }
+.row-highlight-success { background: rgba(11,107,79,0.06); }
+.text-success-strong { color: var(--status-paid-fg); font-weight: 700; }
+/* Wiederkehrendes "Feld-Label über Wert"-Muster (Detailansichten Einkauf u.a.) */
+.field-label { font-size: var(--text-xs); color: var(--color-accent); margin-bottom: 2px; }
 
 /* ─── INVOICE ITEMS FORM ─────────────────────────────────────────────── */
 .items-header {

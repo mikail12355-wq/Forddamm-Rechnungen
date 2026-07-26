@@ -9,25 +9,25 @@
 <div class="card">
   <div class="form-grid">
     <div>
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">Lieferant</div>
+      <div class="field-label">Lieferant</div>
       <div style="font-size:1.05rem;font-weight:700"><%= invoice.supplier_name || '—' %></div>
     </div>
     <div>
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">Datum</div>
+      <div class="field-label">Datum</div>
       <div><%= new Date(invoice.date).toLocaleDateString('de-DE') %></div>
     </div>
     <% if (invoice.billing_month) { %>
     <div>
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">Abrechnungsmonat</div>
+      <div class="field-label">Abrechnungsmonat</div>
       <div style="font-weight:600;color:var(--gold)"><%= invoice.billing_month %></div>
     </div>
     <% } %>
     <div>
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">Rechnungsnummer</div>
+      <div class="field-label">Rechnungsnummer</div>
       <div><%= invoice.invoice_number || '—' %></div>
     </div>
     <div>
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">PDF</div>
+      <div class="field-label">PDF</div>
       <div>
         <% if (invoice.pdf_filename) { %>
           <a href="/einkauf/uploads/<%= invoice.pdf_filename %>" target="_blank" class="btn-secondary" style="padding:4px 12px;font-size:0.82rem">PDF öffnen ↗</a>
@@ -38,7 +38,7 @@
     </div>
     <% if (invoice.notes) { %>
     <div style="grid-column:1/-1">
-      <div style="font-size:0.78rem;color:var(--mid);margin-bottom:2px">Notizen</div>
+      <div class="field-label">Notizen</div>
       <div><%= invoice.notes %></div>
     </div>
     <% } %>
@@ -48,16 +48,21 @@
 <div class="card">
   <h3 class="card-title">Positionen</h3>
   <% if (items.length === 0) { %>
-    <p class="empty-state">Keine Positionen erfasst.</p>
+    <div class="rd-empty-state">
+      <div class="icon">📋</div>
+      <h3>Keine Positionen erfasst</h3>
+      <p>Bearbeite die Eingangsrechnung, um Positionen hinzuzufügen.</p>
+    </div>
   <% } else { %>
-  <table class="data-table">
+  <div class="rd-table-scroll">
+  <table class="rd-table">
     <thead>
       <tr>
         <th>Produkt</th>
-        <th>Menge</th>
+        <th class="num">Menge</th>
         <th>Einheit</th>
-        <th>Einzelpreis</th>
-        <th>Gesamt</th>
+        <th class="num">Einzelpreis</th>
+        <th class="num">Gesamt</th>
       </tr>
     </thead>
     <tbody>
@@ -66,31 +71,32 @@
         <% const lineTotal = (item.line_total != null) ? item.line_total : (item.quantity * item.unit_price); total += lineTotal; %>
         <tr>
           <td><strong><%= item.product_name %></strong></td>
-          <td><%= String(item.quantity).replace('.', ',') %></td>
+          <td class="num"><%= String(item.quantity).replace('.', ',') %></td>
           <td><%= item.unit %></td>
-          <td>
+          <td class="num">
             <%= item.unit_price.toFixed(2).replace('.',',') %> €
             <% if (item.pieces_per_unit) { %>
-              <br><small style="color:var(--mid)"><%= item.pieces_per_unit %> Stk/Einh. · <%= (item.unit_price / item.pieces_per_unit).toFixed(2).replace('.',',') %> €/Stk</small>
+              <br><small class="text-muted"><%= item.pieces_per_unit %> Stk/Einh. · <%= (item.unit_price / item.pieces_per_unit).toFixed(2).replace('.',',') %> €/Stk</small>
             <% } %>
           </td>
-          <td><%= lineTotal.toFixed(2).replace('.',',') %> €</td>
+          <td class="num"><%= lineTotal.toFixed(2).replace('.',',') %> €</td>
         </tr>
       <% }) %>
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="4" style="text-align:right;font-weight:700;padding-right:16px">Summe netto</td>
-        <td style="font-weight:700"><%= total.toFixed(2).replace('.',',') %> €</td>
+        <td colspan="4" class="num" style="font-weight:700;padding-right:16px">Summe netto</td>
+        <td class="num" style="font-weight:700"><%= total.toFixed(2).replace('.',',') %> €</td>
       </tr>
     </tfoot>
   </table>
+  </div>
   <% } %>
 </div>
 
 <div style="display:flex;gap:12px;margin-bottom:40px">
   <form action="/einkauf/<%= invoice.id %>/loeschen" method="POST"
         onsubmit="return confirm('Eingangsrechnung wirklich löschen?')">
-    <button type="submit" class="btn-secondary" style="color:#c0392b;border-color:#c0392b">Löschen</button>
+    <button type="submit" class="btn-danger">Löschen</button>
   </form>
 </div>
