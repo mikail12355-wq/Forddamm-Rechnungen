@@ -19,7 +19,7 @@
   <div class="card">
     <h3 class="card-title">Rechnungsadresse</h3>
     <div class="form-grid">
-      <div class="form-group" style="grid-column: 1 / -1">
+      <div class="form-group col-span-all">
         <label>Firmenname (Rechnungsadresse)</label>
         <input type="text" name="billing_name" value="<%= customer ? customer.billing_name : '' %>" placeholder="Leer lassen = Hauptfirmenname wird verwendet" style="max-width:400px" />
       </div>
@@ -41,7 +41,7 @@
   <div class="card">
     <h3 class="card-title">Lieferadresse</h3>
     <div class="form-grid">
-      <div class="form-group" style="grid-column: 1 / -1">
+      <div class="form-group col-span-all">
         <label>Firmenname (Lieferadresse)</label>
         <input type="text" name="delivery_name" value="<%= customer ? customer.delivery_name : '' %>" placeholder="Leer lassen = Hauptfirmenname wird verwendet" style="max-width:400px" />
       </div>
@@ -63,7 +63,7 @@
   <% if (articles && articles.length > 0) { %>
   <div class="card">
     <h3 class="card-title">Individuelle Artikelpreise</h3>
-    <p style="font-size:0.85rem;color:#888;margin-bottom:18px">
+    <p class="text-muted" style="font-size:var(--text-sm);margin-bottom:18px">
       Leer lassen = Standardpreis wird verwendet. Der Kundenpreis wird beim Erstellen einer Rechnung automatisch eingesetzt.
     </p>
     <div class="prices-grid">

@@ -5,7 +5,12 @@
 
 <div class="card">
   <% if (customers.length === 0) { %>
-    <p class="empty-state">Noch keine Kunden angelegt. <a href="/kunden/neu">Ersten Kunden anlegen</a></p>
+    <div class="rd-empty-state">
+      <div class="icon">👥</div>
+      <h3>Noch keine Kunden angelegt</h3>
+      <p>Lege deinen ersten Kunden an, um Rechnungen und Angebote schneller auszufüllen.</p>
+      <a href="/kunden/neu" class="btn-secondary">+ Ersten Kunden anlegen</a>
+    </div>
   <% } else { %>
   <table class="data-table">
     <thead>
