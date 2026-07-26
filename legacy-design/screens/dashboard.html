@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Bäckerei Musterbrot (ALTES DESIGN — Referenz)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<div class="mobile-topbar">
+  <button class="hamburger-btn" id="hamburger-btn" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
+  <span class="mobile-topbar-title">🏪 Bäckerei Musterbrot</span>
+  <a href="#" class="btn-primary" style="padding:6px 14px;font-size:0.8rem">+ Rechnung</a>
+</div>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <span class="sidebar-logo">🏪</span>
+    <div>
+      <div class="sidebar-title">Bäckerei Musterbrot</div>
+      <div class="sidebar-sub">Rechnungsverwaltung</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Angebote</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Rechnungen</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Kunden</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Artikel</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Einkauf</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>Tageskasse</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Überblick</a>
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="21" x2="23" y2="19"/><line x1="19" y1="21" x2="19" y2="19"/><path d="M21 10a3 3 0 00-6 0"/></svg>Mitarbeiter</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Passwort</a>
+    <button type="button" class="nav-item logout-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Abmelden</button>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <h2>Dashboard</h2>
+    <a href="#" class="btn-primary">+ Neue Rechnung</a>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Jahr</span>
+      <a href="#" class="filter-pill">Alle</a>
+      <a href="#" class="filter-pill active">2026</a>
+      <a href="#" class="filter-pill">2025</a>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Quartal</span>
+      <a href="#" class="filter-pill active">Q3</a>
+      <a href="#" class="filter-pill">Q2</a>
+      <a href="#" class="filter-pill">Q1</a>
+      <a href="#" class="filter-pill">Q4</a>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Monat</span>
+      <div class="filter-months">
+        <a href="#" class="filter-pill">Jan</a><a href="#" class="filter-pill">Feb</a><a href="#" class="filter-pill active">Mär</a>
+        <a href="#" class="filter-pill">Apr</a><a href="#" class="filter-pill">Mai</a><a href="#" class="filter-pill">Jun</a>
+        <a href="#" class="filter-pill">Jul</a><a href="#" class="filter-pill">Aug</a><a href="#" class="filter-pill">Sep</a>
+        <a href="#" class="filter-pill">Okt</a><a href="#" class="filter-pill">Nov</a><a href="#" class="filter-pill">Dez</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">18</div><div class="stat-label">Rechnungen · Q3 2026</div></div>
+    <div class="stat-card"><div class="stat-value">42</div><div class="stat-label">Kunden gesamt</div></div>
+    <div class="stat-card"><div class="stat-value">67</div><div class="stat-label">Artikel aktiv</div></div>
+    <div class="stat-card accent"><div class="stat-value">12.480,50 €</div><div class="stat-label">Umsatz netto · Q3 2026</div></div>
+  </div>
+
+  <div class="db-uebersicht">
+    <div class="db-ub-section-label">Einnahmen · Q3 2026</div>
+    <div class="db-ub-row">
+      <div class="db-ub-card">
+        <div class="db-ub-label">Rechnungen (netto)</div>
+        <div class="db-ub-val">12.480,50 €</div>
+        <div class="db-ub-sub">+ 7% USt → <strong>13.354,14 €</strong></div>
+      </div>
+      <div class="db-ub-card">
+        <div class="db-ub-label">Tageskasse (netto)</div>
+        <div class="db-ub-val">3.210,00 €</div>
+        <div class="db-ub-sub">brutto → <strong>3.434,70 €</strong></div>
+      </div>
+      <div class="db-ub-card db-ub-ein">
+        <div class="db-ub-label">Gesamt-Einnahmen</div>
+        <div class="db-ub-val">16.788,84 €</div>
+        <div class="db-ub-sub">netto: 15.690,50 €</div>
+      </div>
+      <div class="db-ub-card db-ub-aus">
+        <div class="db-ub-label">Mitarbeiter-Kosten</div>
+        <div class="db-ub-val">− 4.200,00 €</div>
+      </div>
+      <div class="db-ub-card db-ub-aus">
+        <div class="db-ub-label">Einkauf / Lieferanten</div>
+        <div class="db-ub-val">− 5.120,30 €</div>
+        <div class="db-ub-sub"><a href="#" style="color:inherit;text-decoration:underline;font-size:0.72rem">→ Einkauf verwalten</a></div>
+      </div>
+      <div class="db-ub-card db-ub-gewinn">
+        <div class="db-ub-label">Gewinn · Q3 2026</div>
+        <div class="db-ub-val db-ub-gewinn-val pos">6.468,54 €</div>
+      </div>
+    </div>
+
+    <div class="db-ub-section-label" style="margin-top:18px;">Umsatzsteuer (Finanzamt) · Q3 2026</div>
+    <div class="db-ub-row">
+      <div class="db-ub-card db-ub-ust">
+        <div class="db-ub-label">USt Rechnungen (7%)</div>
+        <div class="db-ub-val">873,64 €</div>
+        <div class="db-ub-sub">Netto: 12.480,50 €</div>
+      </div>
+      <div class="db-ub-card db-ub-ust">
+        <div class="db-ub-label">USt Kasse 7%</div>
+        <div class="db-ub-val">198,00 €</div>
+        <div class="db-ub-sub">Brutto: 3.028,00 €</div>
+      </div>
+      <div class="db-ub-card db-ub-ust">
+        <div class="db-ub-label">USt Kasse 19%</div>
+        <div class="db-ub-val">26,70 €</div>
+        <div class="db-ub-sub">Brutto: 406,70 €</div>
+      </div>
+      <div class="db-ub-card db-ub-ust-total">
+        <div class="db-ub-label">Gesamt-USt ans Finanzamt</div>
+        <div class="db-ub-val db-ub-ust-total-val">1.098,34 €</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Rechnungen · Q3 2026</h3>
+      <a href="#" class="link">Alle anzeigen →</a>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Nr.</th><th>Datum</th><th>Kunde</th><th>Netto</th><th>Brutto</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>#231</strong></td><td>24.07.2026</td><td>Musterfirma GmbH</td><td>412,00 €</td><td><strong>440,84 €</strong></td><td><a href="#" class="link">Öffnen →</a></td></tr>
+        <tr><td><strong>#230</strong></td><td>22.07.2026</td><td>Café Sonnenblick</td><td>128,50 €</td><td><strong>137,50 €</strong></td><td><a href="#" class="link">Öffnen →</a></td></tr>
+        <tr><td><strong>#229</strong></td><td>19.07.2026</td><td>Kita Regenbogen e.V.</td><td>256,00 €</td><td><strong>273,92 €</strong></td><td><a href="#" class="link">Öffnen →</a></td></tr>
+        <tr><td><strong>#228</strong></td><td>15.07.2026</td><td>Restaurant Alte Mühle</td><td>689,20 €</td><td><strong>737,44 €</strong></td><td><a href="#" class="link">Öffnen →</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<style>
+.db-uebersicht { margin-bottom: 22px; }
+.db-ub-section-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--mid); margin-bottom: 8px; }
+.db-ub-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.db-ub-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+.db-ub-ein    { border-color: var(--gold); }
+.db-ub-aus    { background: #fffaf4; border-color: #f0a04b; }
+.db-ub-gewinn { background: var(--dark); border-color: var(--dark); }
+.db-ub-ust       { background: #fdf6ff; border-color: #c084fc; }
+.db-ub-ust-total { background: #7c3aed; border-color: #7c3aed; }
+.db-ub-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mid); margin-bottom: 6px; }
+.db-ub-gewinn .db-ub-label, .db-ub-ust-total .db-ub-label { color: rgba(255,255,255,0.6); }
+.db-ub-val { font-size: 1.15rem; font-weight: 700; color: var(--dark); }
+.db-ub-ust-total .db-ub-val { color: #fff; }
+.db-ub-sub { font-size: 0.75rem; color: var(--mid); margin-top: 4px; }
+.db-ub-sub strong { color: var(--dark); }
+.db-ub-gewinn-val { font-size: 1.3rem; }
+.db-ub-gewinn-val.pos { color: #69f0ae; }
+.db-ub-gewinn-val.neg { color: #ff5252; }
+.db-ub-ust-total-val { font-size: 1.3rem; color: #fff; }
+</style>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
