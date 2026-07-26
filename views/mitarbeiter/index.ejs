@@ -36,7 +36,7 @@
       <!-- Hinzufügen -->
       <div class="ma-add-wrap">
         <input id="new-label"  type="text"   placeholder="Kürzel (z.B. MA-001)" maxlength="25" onkeydown="if(event.key==='Enter')addEmployee()">
-        <select id="new-type">
+        <select id="new-type" class="js-combo" data-combo-search="false">
           <option value="vz">Vollzeit</option>
           <option value="tz">Teilzeit</option>
           <option value="mj">Minijob (bis 603 €)</option>
@@ -173,7 +173,7 @@
     </div>
     <div class="modal-field">
       <label>Beschäftigungsart</label>
-      <select id="edit-type">
+      <select id="edit-type" class="js-combo" data-combo-search="false">
         <option value="vz">Vollzeit</option>
         <option value="tz">Teilzeit</option>
         <option value="mj">Minijob (bis 603 €)</option>
@@ -342,7 +342,11 @@ async function deleteEmployee(id, label) {
 function openEdit(id, label, type, gehalt) {
   document.getElementById('edit-id').value     = id;
   document.getElementById('edit-label').value  = label;
-  document.getElementById('edit-type').value   = type;
+  const editType = document.getElementById('edit-type');
+  editType.value = type;
+  // change-Event feuern, damit das Dropdown-Widget (combobox.js) seine
+  // Anzeige aktualisiert — ohne das würde der Button-Text stehen bleiben.
+  editType.dispatchEvent(new Event('change'));
   document.getElementById('edit-gehalt').value = gehalt || '';
   document.getElementById('edit-modal').style.display = 'flex';
   setTimeout(() => document.getElementById('edit-label').focus(), 50);

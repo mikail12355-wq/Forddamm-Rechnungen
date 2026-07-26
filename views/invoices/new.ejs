@@ -89,7 +89,7 @@
     <div id="customer-list-section">
       <div class="form-group" style="max-width:380px">
         <label>Kunde auswählen</label>
-        <select name="customer_id" id="customer-select">
+        <select name="customer_id" id="customer-select" class="js-combo">
           <option value="">— Bitte wählen —</option>
           <% customers.forEach(c => { %>
             <option value="<%= c.id %>"

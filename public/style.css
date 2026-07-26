@@ -977,3 +977,51 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
 @media (max-width: 480px) {
   .period-panel { left: auto; right: 0; }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   CUSTOM DROPDOWN / COMBOBOX (Variante 3 aus den Dropdown-Previews)
+   Progressive Enhancement: das echte <select name="..."> bleibt im DOM
+   und trägt den Formularwert, wird aber visuell versteckt (nicht
+   display:none, damit "required" weiter funktioniert). Ein Button+Panel
+   spiegelt die <option>-Liste; jede Auswahl setzt select.value und feuert
+   ein natives "change"-Event, damit bestehende onchange=""/addEventListener-
+   Logik unverändert weiterläuft. Siehe public/combobox.js.
+   ════════════════════════════════════════════════════════════════════ */
+.combo { position: relative; display: inline-block; }
+.combo-native-select {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.combo-btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 40px; padding: 8px 36px 8px 14px;
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+  background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a6a57' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
+  font-size: var(--text-base); font-family: inherit; font-weight: 600; color: var(--color-text);
+  cursor: pointer; transition: border-color var(--transition); text-align: left; width: 100%;
+}
+.combo-btn:hover { border-color: var(--color-primary); }
+.combo.open .combo-btn { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(200,145,58,0.15); }
+.combo-btn:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+.combo-panel {
+  position: absolute; top: calc(100% + 6px); left: 0;
+  min-width: 100%; max-width: min(360px, 90vw);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(43,30,15,0.16);
+  padding: 6px; z-index: 30; display: none;
+}
+.combo.open .combo-panel { display: block; }
+.combo-search {
+  width: 100%; padding: 8px 10px; margin-bottom: 6px;
+  border: 1px solid var(--color-border); border-radius: 6px;
+  font-size: var(--text-sm); font-family: inherit;
+}
+.combo-search:focus { outline: none; border-color: var(--color-primary); }
+.combo-options { max-height: 260px; overflow-y: auto; }
+.combo-option {
+  padding: 8px 10px; border-radius: 6px; font-size: var(--text-sm);
+  cursor: pointer; color: var(--color-text);
+}
+.combo-option:hover, .combo-option.is-focused { background: var(--color-surface-alt); }
+.combo-option[aria-selected="true"] { font-weight: 700; color: var(--color-primary-dark); }
+.combo-empty { padding: 8px 10px; font-size: var(--text-sm); color: var(--color-text-muted); }

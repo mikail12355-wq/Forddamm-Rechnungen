@@ -54,14 +54,12 @@
           const monatDE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
         %>
         <div style="display:flex;gap:8px">
-          <select name="billing_year" id="billing-year"
-                  style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:.9rem;background:var(--bg);color:var(--dark)">
+          <select name="billing_year" id="billing-year" class="js-combo" data-combo-search="false" style="flex:1">
             <% years.forEach(y => { %>
               <option value="<%= y %>" <%= String(y) === bmYear ? 'selected' : '' %>><%= y %></option>
             <% }) %>
           </select>
-          <select name="billing_month_num" id="billing-month-num"
-                  style="flex:2;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:.9rem;background:var(--bg);color:var(--dark)">
+          <select name="billing_month_num" id="billing-month-num" class="js-combo" data-combo-search="false" style="flex:2">
             <% monatDE.forEach((name, i) => {
                  const val = String(i+1).padStart(2,'0'); %>
               <option value="<%= val %>" <%= val === bmMonth ? 'selected' : '' %>><%= name %></option>
@@ -122,8 +120,14 @@ const EDIT_MODE  = <%= editMode ? 'true' : 'false' %>;
 // Abrechnungsmonat automatisch aus Datum übernehmen
 document.getElementById('inv-date').addEventListener('change', function () {
   if (!this.value) return;
-  document.getElementById('billing-year').value      = this.value.slice(0, 4);
-  document.getElementById('billing-month-num').value = this.value.slice(5, 7);
+  const billingYear = document.getElementById('billing-year');
+  const billingMonth = document.getElementById('billing-month-num');
+  billingYear.value  = this.value.slice(0, 4);
+  billingMonth.value = this.value.slice(5, 7);
+  // change-Event feuern, damit das Dropdown-Widget (combobox.js) seine
+  // Anzeige aktualisiert — ohne das würde der Button-Text stehen bleiben.
+  billingYear.dispatchEvent(new Event('change'));
+  billingMonth.dispatchEvent(new Event('change'));
 });
 
 function buildUnitOptions(selected) {

@@ -4,13 +4,13 @@
 
 <!-- Filter -->
 <form method="GET" action="/uebersicht" class="filter-bar" style="margin-bottom:28px">
-  <select name="year" onchange="this.form.submit()">
+  <select name="year" onchange="this.form.submit()" class="js-combo">
     <option value="all" <%= year === 'all' ? 'selected' : '' %>>Alle Jahre</option>
     <% years.forEach(y => { %>
       <option value="<%= y %>" <%= year === y ? 'selected' : '' %>><%= y %></option>
     <% }) %>
   </select>
-  <select name="period" onchange="this.form.submit()">
+  <select name="period" onchange="this.form.submit()" class="js-combo" data-combo-search="false">
     <option value="all" <%= period === 'all' ? 'selected' : '' %>>Gesamtes Jahr</option>
     <option value="Q1" <%= period === 'Q1' ? 'selected' : '' %>>Q1 (Jan–Mrz)</option>
     <option value="Q2" <%= period === 'Q2' ? 'selected' : '' %>>Q2 (Apr–Jun)</option>

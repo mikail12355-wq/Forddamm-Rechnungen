@@ -25,7 +25,7 @@
     <input type="hidden" name="year"   value="<%= year %>" />
     <input type="hidden" name="period" value="<%= period %>" />
     <input type="text" name="search" class="search-input" placeholder="Nr., Kunde, Bestellnr. …" value="<%= search %>" />
-    <select name="sort" onchange="this.form.submit()" style="width:auto;min-height:40px;border:1.5px solid var(--color-border);border-radius:var(--radius-sm);padding:0 var(--space-3);font-size:var(--text-sm)">
+    <select name="sort" onchange="this.form.submit()" class="js-combo" data-combo-search="false">
       <option value="desc" <%= sort==='desc'?'selected':'' %>>Neueste zuerst</option>
       <option value="asc"  <%= sort==='asc'?'selected':'' %>>Älteste zuerst</option>
     </select>

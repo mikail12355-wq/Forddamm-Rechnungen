@@ -19,13 +19,13 @@
 
 <!-- Filter -->
 <form method="GET" action="/tageskasse" class="filter-bar" style="margin-bottom:20px">
-  <select name="year" onchange="this.form.submit()">
+  <select name="year" onchange="this.form.submit()" class="js-combo">
     <option value="all" <%= year === 'all' ? 'selected' : '' %>>Alle Jahre</option>
     <% years.forEach(y => { %>
       <option value="<%= y %>" <%= year === y ? 'selected' : '' %>><%= y %></option>
     <% }) %>
   </select>
-  <select name="month" onchange="this.form.submit()">
+  <select name="month" onchange="this.form.submit()" class="js-combo" data-combo-search="false">
     <option value="all" <%= month === 'all' ? 'selected' : '' %>>Alle Monate</option>
     <% MONTHS.forEach((m, i) => { %>
       <option value="<%= i+1 %>" <%= String(month) === String(i+1) ? 'selected' : '' %>><%= m %></option>
