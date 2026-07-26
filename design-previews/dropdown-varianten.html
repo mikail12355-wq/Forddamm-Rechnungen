@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dropdown-Varianten — Design-Vorschau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --color-primary: #c8913a; --color-primary-dark: #a6742a; --color-accent: #8b5e34;
+  --color-bg: #fbf7ef; --color-surface: #fff; --color-surface-alt: #f3e9d8;
+  --color-border: #e8d9c3; --color-text: #2b1e0f; --color-text-muted: #7a6a57;
+  --radius-sm: 8px; --radius-md: 12px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-7: 48px;
+  --text-sm: 0.8125rem; --text-base: 0.875rem; --text-xs: 0.75rem; --text-lg: 1.25rem; --text-xl: 1.5rem;
+  --shadow: 0 2px 8px rgba(43,30,15,0.07);
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Lato',sans-serif; background:var(--color-bg); color:var(--color-text); padding: var(--space-7) var(--space-5); }
+h1 { font-family:'Playfair Display',serif; font-size: var(--text-xl); margin-bottom: 4px; }
+.intro { color: var(--color-text-muted); font-size: var(--text-base); margin-bottom: var(--space-7); max-width: 640px; }
+.variant { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: var(--space-5); margin-bottom: var(--space-5); max-width: 720px; }
+.variant h2 { font-family:'Playfair Display',serif; font-size: var(--text-lg); margin: 0 0 4px; }
+.variant .tag { display:inline-block; background: var(--color-surface-alt); color: var(--color-accent); font-size: var(--text-xs); font-weight:700; padding: 2px 10px; border-radius: 20px; margin-bottom: var(--space-3); }
+.variant p.desc { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0 0 var(--space-4); max-width: 560px; }
+.row { display:flex; gap: var(--space-4); flex-wrap: wrap; align-items:flex-start; margin-bottom: var(--space-3); }
+.field { display:flex; flex-direction:column; gap:4px; }
+.field label { font-size: var(--text-xs); font-weight:700; color: var(--color-accent); text-transform:uppercase; letter-spacing:.04em; }
+.pro-con { display:grid; grid-template-columns:1fr 1fr; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--text-sm); }
+.pro-con div strong { display:block; font-size: var(--text-xs); text-transform:uppercase; letter-spacing:.04em; color: var(--color-text-muted); margin-bottom:4px; }
+.pro-con ul { margin:0; padding-left: 18px; }
+.pro-con li { margin-bottom:2px; }
+
+/* ═══ VARIANTE 1: Restylte native Selects ═══ */
+.select-v1 {
+  appearance: none; -webkit-appearance:none; -moz-appearance:none;
+  min-height: 40px; padding: 8px 36px 8px 14px;
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a6a57' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
+  font-size: var(--text-base); font-family:inherit; color:var(--color-text);
+  cursor:pointer; transition: border-color .16s;
+}
+.select-v1:hover { border-color: var(--color-primary); }
+.select-v1:focus { outline:none; border-color:var(--color-primary); box-shadow:0 0 0 3px rgba(200,145,58,.15); }
+
+/* ═══ VARIANTE 2: Segmented Control statt Dropdown ═══ */
+.segmented { display:inline-flex; border:1.5px solid var(--color-border); border-radius: var(--radius-sm); overflow:hidden; }
+.segmented button { border:none; background:var(--color-surface); padding:8px 16px; font-size:var(--text-sm); font-weight:700; color:var(--color-text-muted); cursor:pointer; border-right:1px solid var(--color-border); min-height:40px; }
+.segmented button:last-child { border-right:none; }
+.segmented button.active { background: var(--color-primary); color:#fff; }
+.segmented button:hover:not(.active) { background: var(--color-surface-alt); }
+
+/* ═══ VARIANTE 3: Custom Popover-Dropdown ═══ */
+.combo { position:relative; display:inline-block; }
+.combo-toggle { display:none; }
+.combo-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 14px; border:1.5px solid var(--color-border); border-radius:var(--radius-sm); background:var(--color-surface); font-size:var(--text-base); font-weight:600; color:var(--color-text); cursor:pointer; }
+.combo-btn:hover { border-color: var(--color-primary); }
+.combo-panel { position:absolute; top:calc(100% + 6px); left:0; min-width:220px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); box-shadow:0 8px 24px rgba(43,30,15,.16); padding:6px; z-index:10; display:none; }
+.combo-toggle:checked ~ .combo-panel { display:block; }
+.combo-search { width:100%; padding:8px 10px; border:1px solid var(--color-border); border-radius:6px; font-size:var(--text-sm); margin-bottom:6px; font-family:inherit; }
+.combo-option { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:6px; font-size:var(--text-sm); cursor:pointer; }
+.combo-option:hover { background: var(--color-surface-alt); }
+.combo-option.active { background: var(--color-surface-alt); font-weight:700; color: var(--color-primary-dark); }
+</style>
+</head>
+<body>
+
+<h1>Dropdown-Varianten</h1>
+<p class="intro">Drei Wege, die aktuell komplett unstylten <code>&lt;select&gt;</code>-Felder (Jahr/Monat-Filter in Tageskasse/Übersicht, Sortierung, Kunde-Auswahl in Rechnung/Angebot erstellen) an den Rest des Redesigns anzugleichen. Jede Variante zeigt dieselben drei Beispiele: ein kurzes Jahr-Feld, ein 2-Optionen-Sortierfeld und eine längere Kundenliste.</p>
+
+<!-- ═══════════════════════════ VARIANTE 1 ═══════════════════════════ -->
+<div class="variant">
+  <span class="tag">Empfehlung</span>
+  <h2>1 · Restylte native Selects</h2>
+  <p class="desc">Bleibt ein echtes <code>&lt;select&gt;</code>, nur die geschlossene Ansicht wird umgestylt (Rahmen/Radius/Fokusring wie bei Text-Inputs, eigener Pfeil statt OS-Pfeil via <code>appearance:none</code> + SVG-Hintergrund). Die aufgeklappte Liste bleibt nativ vom Betriebssystem gerendert.</p>
+  <div class="row">
+    <div class="field"><label>Jahr</label>
+      <select class="select-v1"><option>Alle</option><option selected>2026</option><option>2025</option><option>2024</option></select>
+    </div>
+    <div class="field"><label>Sortierung</label>
+      <select class="select-v1"><option>Neueste zuerst</option><option>Älteste zuerst</option></select>
+    </div>
+    <div class="field"><label>Kunde</label>
+      <select class="select-v1"><option>— Bitte wählen —</option><option selected>Musterfirma GmbH</option><option>Café Sonnenblick</option><option>Kita Regenbogen e.V.</option><option>Restaurant Alte Mühle</option></select>
+    </div>
+  </div>
+  <div class="pro-con">
+    <div><strong>Dafür</strong><ul>
+      <li>Kein JS — funktioniert überall, auch mit JS deaktiviert</li>
+      <li>Native Tastatur-/Screenreader-Bedienung bleibt 1:1 erhalten</li>
+      <li>Auf Mobile: gewohntes OS-Auswahlrad/-Sheet bleibt bestehen</li>
+      <li>Geringster Umsetzungsaufwand, niedrigstes Risiko</li>
+    </ul></div>
+    <div><strong>Trade-off</strong><ul>
+      <li>Die geöffnete Liste selbst bleibt OS-Look (nicht stylebar)</li>
+      <li>Keine Suche/Icons/Gruppierung in der Liste möglich</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ VARIANTE 2 ═══════════════════════════ -->
+<div class="variant">
+  <h2>2 · Segmented Control statt Dropdown</h2>
+  <p class="desc">Für kurze Listen (≤ 5–6 Optionen) komplett ohne Dropdown: alle Optionen sofort sichtbar als Button-Reihe, ein Klick genügt (kein "öffnen, dann wählen"). Nutzt exakt dieselbe Optik wie das bereits gebaute <code>.status-segmented</code>.</p>
+  <div class="row">
+    <div class="field"><label>Jahr</label>
+      <div class="segmented"><button>Alle</button><button class="active">2026</button><button>2025</button><button>2024</button></div>
+    </div>
+    <div class="field"><label>Sortierung</label>
+      <div class="segmented"><button class="active">Neueste</button><button>Älteste</button></div>
+    </div>
+    <div class="field"><label>Kunde (12+ Einträge)</label>
+      <div style="font-size:var(--text-sm);color:var(--color-text-muted);padding:8px 0">⚠ nicht sinnvoll — siehe Trade-off</div>
+    </div>
+  </div>
+  <div class="pro-con">
+    <div><strong>Dafür</strong><ul>
+      <li>Schneller: alle Optionen auf einen Blick, ein Klick statt zwei</li>
+      <li>Komplett eigenes Styling, kein OS-Look irgendwo</li>
+      <li>Sehr gut scanbar bei wenigen, häufig gewechselten Optionen</li>
+    </ul></div>
+    <div><strong>Trade-off</strong><ul>
+      <li>Skaliert nicht: 12 Monate oder viele Kunden würden umbrechen/zu breit werden</li>
+      <li>Nur für kurze, feste Listen geeignet (Jahr, Sortierung, Status) — nicht für Kunde/Artikel</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ VARIANTE 3 ═══════════════════════════ -->
+<div class="variant">
+  <h2>3 · Custom Popover-Dropdown (mit Suche)</h2>
+  <p class="desc">Button + eigenes Panel (gleiche Optik wie der bereits gebaute Zeitraum-Popover), inkl. Suchfeld für lange Listen wie Kunde/Artikel. Volle Gestaltungsfreiheit auch in der geöffneten Liste.</p>
+  <div class="row">
+    <div class="field"><label>Jahr</label>
+      <div class="combo">
+        <input type="checkbox" id="c1" class="combo-toggle">
+        <label for="c1" class="combo-btn">2026 ▾</label>
+        <div class="combo-panel">
+          <div class="combo-option">Alle</div>
+          <div class="combo-option active">2026</div>
+          <div class="combo-option">2025</div>
+          <div class="combo-option">2024</div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Sortierung</label>
+      <div class="combo">
+        <input type="checkbox" id="c2" class="combo-toggle">
+        <label for="c2" class="combo-btn">Neueste zuerst ▾</label>
+        <div class="combo-panel">
+          <div class="combo-option active">Neueste zuerst</div>
+          <div class="combo-option">Älteste zuerst</div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Kunde</label>
+      <div class="combo">
+        <input type="checkbox" id="c3" class="combo-toggle">
+        <label for="c3" class="combo-btn">Musterfirma GmbH ▾</label>
+        <div class="combo-panel" style="min-width:260px">
+          <input type="text" class="combo-search" placeholder="Suchen …" />
+          <div class="combo-option active">Musterfirma GmbH</div>
+          <div class="combo-option">Café Sonnenblick</div>
+          <div class="combo-option">Kita Regenbogen e.V.</div>
+          <div class="combo-option">Restaurant Alte Mühle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pro-con">
+    <div><strong>Dafür</strong><ul>
+      <li>Sieht auch geöffnet vollständig nach eigenem Design aus</li>
+      <li>Suchfeld möglich — einziger Ansatz, der bei vielen Kunden/Artikeln wirklich hilft</li>
+      <li>Icons, Gruppierung, mehrzeilige Optionen möglich</li>
+    </ul></div>
+    <div><strong>Trade-off</strong><ul>
+      <li>Braucht echtes JS für Tastatur-Navigation, Formular-Wert-Sync, Klick-außerhalb-schließt</li>
+      <li>Diese Vorschau ist rein optisch (Checkbox-Hack) — die echte Version wäre deutlich mehr Code als Variante 1/2</li>
+      <li>Barrierefreiheit (ARIA combobox-Pattern) muss sorgfältig nachgebaut werden, native Selects haben das automatisch</li>
+    </ul></div>
+  </div>
+</div>
+
+</body>
+</html>
