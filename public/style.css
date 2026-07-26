@@ -416,6 +416,7 @@ body {
 .text-success-strong { color: var(--status-paid-fg); font-weight: 700; }
 /* Wiederkehrendes "Feld-Label über Wert"-Muster (Detailansichten Einkauf u.a.) */
 .field-label { font-size: var(--text-xs); color: var(--color-accent); margin-bottom: 2px; }
+.hint-text { color: var(--color-accent); font-size: var(--text-xs); }
 
 /* ─── INVOICE ITEMS FORM ─────────────────────────────────────────────── */
 .items-header {
