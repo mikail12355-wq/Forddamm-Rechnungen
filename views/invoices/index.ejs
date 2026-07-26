@@ -3,143 +3,162 @@
   <a href="/rechnungen/neu" class="btn-primary">+ Neue Rechnung</a>
 </div>
 
-<div class="filter-bar">
-  <%
-    const qs = (overrides) => {
-      const p = { search, sort, status, year, period, ...overrides };
-      return Object.entries(p).filter(([,v]) => v && v !== 'all' && v !== '').map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
-    };
-  %>
+<%
+  const qs = (overrides) => {
+    const p = { search, sort, status, year, period, ...overrides };
+    return Object.entries(p).filter(([,v]) => v && v !== 'all' && v !== '').map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
+  };
+  const QUARTER_LABELS = [['Q1','Jan–Mär'],['Q2','Apr–Jun'],['Q3','Jul–Sep'],['Q4','Okt–Dez']];
+  const MONTH_SHORT = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const isQuarterPeriod = /^Q[1-4]$/.test(period);
+  const isMonthPeriod   = /^\d{2}$/.test(period);
+  let periodLabel = 'Alle Zeiträume';
+  if (year !== 'all') {
+    if (isQuarterPeriod)     periodLabel = period + ' ' + year;
+    else if (isMonthPeriod)  periodLabel = MONTH_SHORT[Number(period) - 1] + ' ' + year;
+    else                     periodLabel = year;
+  }
+  // "Überfällig" ist rein visuell abgeleitet (offen + Rechnungsdatum > 30 Tage),
+  // keine Schema-Änderung, kein neuer Filter-Query-Parameter.
+  const OVERDUE_DAYS = 30;
+  const isOverdueInvoice = (inv) => inv.paid != 1 && (Date.now() - new Date(inv.date).getTime()) / 86400000 > OVERDUE_DAYS;
+%>
 
-  <!-- Suche + Sortierung -->
-  <form class="filter-group" method="GET" action="/rechnungen" style="gap:8px">
+<div class="toolbar">
+  <form method="GET" action="/rechnungen" style="display:flex;gap:8px;flex:1;min-width:220px">
     <input type="hidden" name="status" value="<%= status %>" />
     <input type="hidden" name="year"   value="<%= year %>" />
     <input type="hidden" name="period" value="<%= period %>" />
-    <input type="text" name="search" placeholder="Nr., Kunde, Bestellnr. …" value="<%= search %>" style="flex:1;min-width:180px" />
-    <select name="sort" onchange="this.form.submit()" style="width:auto">
+    <input type="text" name="search" class="search-input" placeholder="Nr., Kunde, Bestellnr. …" value="<%= search %>" />
+    <select name="sort" onchange="this.form.submit()" class="sort-select" style="width:auto;min-height:40px;border:1.5px solid var(--color-border);border-radius:var(--radius-sm);padding:0 var(--space-3);font-size:var(--text-sm)">
       <option value="desc" <%= sort==='desc'?'selected':'' %>>Neueste zuerst</option>
       <option value="asc"  <%= sort==='asc'?'selected':'' %>>Älteste zuerst</option>
     </select>
     <button type="submit" class="btn-secondary">Suchen</button>
-    <% if (search) { %><a href="/rechnungen?<%= qs({search:''}) %>" class="btn-ghost">✕</a><% } %>
+    <% if (search) { %><a href="/rechnungen?<%= qs({search:''}) %>" class="btn-ghost" title="Suche zurücksetzen">✕</a><% } %>
   </form>
 
-  <!-- Jahr -->
-  <div class="filter-group">
-    <span class="filter-label">Jahr</span>
-    <div class="filter-months">
-      <a href="/rechnungen?<%= qs({year:'all',period:'all'}) %>" class="filter-pill <%= year==='all' ? 'active' : '' %>">Alle</a>
-      <% years.forEach(y => { %>
-        <a href="/rechnungen?<%= qs({year:y}) %>" class="filter-pill <%= year===y ? 'active' : '' %>"><%= y %></a>
-      <% }) %>
-    </div>
-  </div>
-
-  <!-- Quartal -->
-  <div class="filter-group">
-    <span class="filter-label">Quartal</span>
-    <div class="filter-months">
-      <a href="/rechnungen?<%= qs({period:'all'}) %>" class="filter-pill <%= period==='all' ? 'active' : '' %>">Alle</a>
-      <% [['Q1','Jan–Mär'],['Q2','Apr–Jun'],['Q3','Jul–Sep'],['Q4','Okt–Dez']].forEach(([q,label]) => { %>
-        <a href="/rechnungen?<%= qs({period:q}) %>" class="filter-pill <%= period===q ? 'active' : '' %>"><%= q %> <span style="font-weight:400;opacity:0.75"><%= label %></span></a>
-      <% }) %>
-    </div>
-  </div>
-
-  <!-- Monat -->
-  <div class="filter-group">
-    <span class="filter-label">Monat</span>
-    <div class="filter-months">
-      <% ['01','02','03','04','05','06','07','08','09','10','11','12'].forEach((m,i) => {
-         const names = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-      %>
-        <a href="/rechnungen?<%= qs({period:m}) %>" class="filter-pill <%= period===m ? 'active' : '' %>"><%= names[i] %></a>
-      <% }) %>
-    </div>
-  </div>
-
-  <!-- Status + Export -->
-  <div class="filter-group" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <span class="filter-label">Status</span>
-      <div class="filter-months">
-        <a href="/rechnungen?<%= qs({status:'all'}) %>"  class="filter-pill <%= status==='all'  ? 'active' : '' %>">Alle</a>
-        <a href="/rechnungen?<%= qs({status:'open'}) %>" class="filter-pill filter-pill--open <%= status==='open' ? 'active' : '' %>">Offen</a>
-        <a href="/rechnungen?<%= qs({status:'paid'}) %>" class="filter-pill filter-pill--paid <%= status==='paid' ? 'active' : '' %>">Bezahlt</a>
+  <div class="period-popover">
+    <input type="checkbox" id="period-toggle" class="period-toggle" />
+    <label for="period-toggle" class="period-btn">📅 <%= periodLabel %> ▾</label>
+    <div class="period-panel">
+      <div class="period-row-label">Jahr</div>
+      <div class="period-pills">
+        <a href="/rechnungen?<%= qs({year:'all',period:'all'}) %>" class="rd-pill <%= year==='all' ? 'active' : '' %>">Alle</a>
+        <% years.forEach(y => { %>
+          <a href="/rechnungen?<%= qs({year:y}) %>" class="rd-pill <%= year===y ? 'active' : '' %>"><%= y %></a>
+        <% }) %>
+      </div>
+      <div class="period-row-label">Quartal</div>
+      <div class="period-pills">
+        <a href="/rechnungen?<%= qs({period:'all'}) %>" class="rd-pill <%= period==='all' ? 'active' : '' %>">Alle</a>
+        <% QUARTER_LABELS.forEach(([q,label]) => { %>
+          <a href="/rechnungen?<%= qs({period:q}) %>" class="rd-pill <%= period===q ? 'active' : '' %>" title="<%= label %>"><%= q %></a>
+        <% }) %>
+      </div>
+      <div class="period-row-label">Monat</div>
+      <div class="period-pills">
+        <% ['01','02','03','04','05','06','07','08','09','10','11','12'].forEach((m,i) => { %>
+          <a href="/rechnungen?<%= qs({period:m}) %>" class="rd-pill <%= period===m ? 'active' : '' %>"><%= MONTH_SHORT[i] %></a>
+        <% }) %>
       </div>
     </div>
-    <a href="/rechnungen/export?<%= qs({}) %>" class="btn-export">⬇ PDFs herunterladen (<%= invoices.length %>)</a>
   </div>
+
+  <div class="status-segmented">
+    <a href="/rechnungen?<%= qs({status:'all'}) %>"  class="<%= status==='all'  ? 'active' : '' %>">Alle</a>
+    <a href="/rechnungen?<%= qs({status:'open'}) %>" class="<%= status==='open' ? 'active' : '' %>">Offen</a>
+    <a href="/rechnungen?<%= qs({status:'paid'}) %>" class="<%= status==='paid' ? 'active' : '' %>">Bezahlt</a>
+  </div>
+
+  <a href="/rechnungen/export?<%= qs({}) %>" class="btn-export btn-export-toolbar">⬇ PDFs (<%= invoices.length %>)</a>
 </div>
 
-<div class="card">
-  <% if (invoices.length === 0) { %>
-    <p class="empty-state">Keine Rechnungen gefunden.</p>
-  <% } else { %>
+<% if (invoices.length === 0) { %>
+  <div class="card">
+    <div class="rd-empty-state">
+      <div class="icon">🔍</div>
+      <h3>Keine Rechnungen gefunden</h3>
+      <p>
+        <% if (search) { %>Keine Treffer für „<%= search %>“ mit den aktuellen Filtern.<% } else { %>Für den gewählten Zeitraum oder Status liegen keine Rechnungen vor.<% } %>
+      </p>
+      <a href="/rechnungen" class="btn-secondary">Filter zurücksetzen</a>
+    </div>
+  </div>
+<% } else { %>
   <%
     const totalNetto  = invoices.reduce((s, inv) => s + (inv.total_netto || 0), 0);
     const totalBrutto = totalNetto * 1.07;
   %>
-  <div class="invoices-summary">
-    <span><strong><%= invoices.length %></strong> Rechnung<%= invoices.length !== 1 ? 'en' : '' %></span>
-    <span>Netto gesamt: <strong><%= totalNetto.toFixed(2).replace('.',',') %> €</strong></span>
-    <span>Brutto gesamt: <strong><%= totalBrutto.toFixed(2).replace('.',',') %> €</strong></span>
+  <div class="card" style="padding:0">
+    <div class="toolbar-summary">
+      <span><strong><%= invoices.length %></strong> Rechnung<%= invoices.length !== 1 ? 'en' : '' %></span>
+      <span>Netto gesamt: <strong><%= totalNetto.toFixed(2).replace('.',',') %> €</strong></span>
+      <span>Brutto gesamt: <strong><%= totalBrutto.toFixed(2).replace('.',',') %> €</strong></span>
+    </div>
+    <div class="rd-table-scroll">
+    <table class="rd-table">
+      <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Datum</th>
+          <th>Lieferdatum</th>
+          <th>Kunde</th>
+          <th>Bestellnr.</th>
+          <th class="num">Netto</th>
+          <th class="num">Brutto</th>
+          <th>Status</th>
+          <th>Aktionen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoices.forEach(inv => {
+          const netto = inv.total_netto || 0;
+          const brutto = netto * 1.07;
+          const isPaid = inv.paid == 1;
+          const overdue = isOverdueInvoice(inv);
+        %>
+        <tr>
+          <td><strong>#<%= inv.invoice_number %></strong></td>
+          <td><%= new Date(inv.date).toLocaleDateString('de-DE') %></td>
+          <td>
+            <% if (inv.delivery_from) { %>
+              <%= new Date(inv.delivery_from).toLocaleDateString('de-DE') %>
+              <% if (inv.delivery_to) { %>–<%= new Date(inv.delivery_to).toLocaleDateString('de-DE') %><% } %>
+            <% } else { %>—<% } %>
+          </td>
+          <td><%= inv.customer_name || '—' %></td>
+          <td class="text-muted"><%= inv.order_number || '—' %></td>
+          <td class="num"><%= netto.toFixed(2).replace('.',',') %> €</td>
+          <td class="num"><strong><%= brutto.toFixed(2).replace('.',',') %> €</strong></td>
+          <td>
+            <form action="/rechnungen/<%= inv.id %>/zahlung" method="POST" style="display:inline">
+              <input type="hidden" name="back" value="/rechnungen?<%= qs({}) %>" />
+              <button type="submit" class="paid-toggle <%= isPaid ? 'paid-toggle--paid' : 'paid-toggle--open' %>">
+                <%= isPaid ? '✓ Bezahlt' : '○ Offen' %>
+              </button>
+            </form>
+            <% if (overdue) { %>
+              <div class="status-badge overdue" style="margin-top:4px">Überfällig</div>
+            <% } %>
+            <% if (isPaid && inv.paid_at) { %>
+              <div class="paid-date"><%= new Date(inv.paid_at).toLocaleDateString('de-DE') %></div>
+            <% } %>
+          </td>
+          <td>
+            <div class="action-links">
+              <a href="/rechnungen/<%= inv.id %>">Ansehen</a>
+              <a href="/rechnungen/<%= inv.id %>/pdf">PDF</a>
+              <a href="/rechnungen/<%= inv.id %>/bearbeiten">Bearbeiten</a>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    </div>
   </div>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Nr.</th>
-        <th>Datum</th>
-        <th>Lieferdatum</th>
-        <th>Kunde</th>
-        <th>Bestellnr.</th>
-        <th>Netto</th>
-        <th>Brutto</th>
-        <th>Status</th>
-        <th>Aktionen</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% invoices.forEach(inv => {
-        const netto = inv.total_netto || 0;
-        const brutto = netto * 1.07;
-        const isPaid = inv.paid == 1;
-      %>
-      <tr>
-        <td><strong>#<%= inv.invoice_number %></strong></td>
-        <td><%= new Date(inv.date).toLocaleDateString('de-DE') %></td>
-        <td>
-          <% if (inv.delivery_from) { %>
-            <%= new Date(inv.delivery_from).toLocaleDateString('de-DE') %>
-            <% if (inv.delivery_to) { %>–<%= new Date(inv.delivery_to).toLocaleDateString('de-DE') %><% } %>
-          <% } else { %>—<% } %>
-        </td>
-        <td><%= inv.customer_name || '—' %></td>
-        <td class="text-muted"><%= inv.order_number || '—' %></td>
-        <td><%= netto.toFixed(2).replace('.',',') %> €</td>
-        <td><strong><%= brutto.toFixed(2).replace('.',',') %> €</strong></td>
-        <td>
-          <form action="/rechnungen/<%= inv.id %>/zahlung" method="POST" style="display:inline">
-            <input type="hidden" name="back" value="/rechnungen?<%= qs({}) %>" />
-            <button type="submit" class="paid-toggle <%= isPaid ? 'paid-toggle--paid' : 'paid-toggle--open' %>">
-              <%= isPaid ? '✓ Bezahlt' : '○ Offen' %>
-            </button>
-          </form>
-          <% if (isPaid && inv.paid_at) { %>
-            <div class="paid-date"><%= new Date(inv.paid_at).toLocaleDateString('de-DE') %></div>
-          <% } %>
-        </td>
-        <td>
-          <div class="action-links">
-            <a href="/rechnungen/<%= inv.id %>">Ansehen</a>
-            <a href="/rechnungen/<%= inv.id %>/pdf">PDF</a>
-            <a href="/rechnungen/<%= inv.id %>/bearbeiten">Bearbeiten</a>
-          </div>
-        </td>
-      </tr>
-      <% }) %>
-    </tbody>
-  </table>
-  <% } %>
-</div>
+  <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:8px">
+    Regel „Überfällig": offen &amp; Rechnungsdatum &gt; 30 Tage her — rein visuell, ohne neue Datenbank-Spalte.
+  </p>
+<% } %>

@@ -380,6 +380,9 @@ body {
 .badge-gray   { background: var(--color-surface-alt); color: var(--color-text-muted); }
 .badge-orange { background: var(--status-open-bg); color: var(--status-open-fg); }
 
+/* legacy-design: bereits vor dem Redesign in keiner View referenziert (grep
+   über views/ liefert keinen Treffer) — vermutlich Altlast aus einer
+   früheren Version, nicht durch dieses Redesign verursacht. */
 .status-filter { display: flex; gap: 8px; margin-bottom: 16px; }
 
 .paid-toggle {
@@ -546,6 +549,9 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
 }
 .filter-pill:hover { border-color: var(--gold); color: var(--gold); }
 .filter-pill.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+/* legacy-design: seit der Migration von invoices/index.ejs auf .status-segmented
+   nirgends mehr referenziert (geprüft per grep über views/). Nicht löschen,
+   bis freigegeben. */
 .filter-pill--open.active { background: var(--status-open-border); border-color: var(--status-open-border); }
 .filter-pill--paid.active { background: var(--status-paid-border); border-color: var(--status-paid-border); }
 
