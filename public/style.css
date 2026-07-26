@@ -924,6 +924,8 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
    auch für die Rechnungs-Druckvorschau .inv-table nutzbar) */
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .center { text-align: center; }
+.col-span-all { grid-column: 1 / -1; }
+.label-optional { color: var(--color-text-muted); font-weight: 400; }
 .rd-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
 .rd-table tbody tr:nth-child(even) { background: rgba(243,233,216,0.35); }
 .rd-table tbody tr:hover { background: var(--color-surface-alt); }

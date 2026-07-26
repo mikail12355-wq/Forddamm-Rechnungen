@@ -17,7 +17,7 @@
         <label>Datum <span class="required">*</span></label>
         <input type="date" name="date" value="<%= editInvoice ? editInvoice.date.split('T')[0] : today %>" required />
       </div>
-      <div class="form-group" style="grid-column: 1 / -1">
+      <div class="form-group col-span-all">
         <label>Lieferdatum</label>
         <div class="delivery-toggle">
           <% const hasRange = editInvoice && editInvoice.delivery_to; %>
@@ -134,13 +134,13 @@
     <!-- Gemeinsame Felder -->
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
       <div class="form-group" style="max-width:320px;flex:1">
-        <label>Ansprechpartner <span style="color:var(--mid);font-weight:400">(optional)</span></label>
+        <label>Ansprechpartner <span class="label-optional">(optional)</span></label>
         <input type="text" name="delivery_contact"
                value="<%= editInvoice ? editInvoice.delivery_contact : '' %>"
                placeholder="z.B. Charlotte Wieland" />
       </div>
       <div class="form-group" style="max-width:320px;flex:1">
-        <label>Kostenstelle <span style="color:var(--mid);font-weight:400">(optional)</span></label>
+        <label>Kostenstelle <span class="label-optional">(optional)</span></label>
         <input type="text" name="cost_center" id="cost-center-input"
                value="<%= editInvoice ? editInvoice.cost_center : '' %>"
                placeholder="z.B. GS Berlin 1010102002" />
