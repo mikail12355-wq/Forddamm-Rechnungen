@@ -378,6 +378,8 @@ body {
    nicht an --status-cancelled gekoppelt. */
 .badge-green  { background: var(--status-paid-bg); color: var(--status-paid-fg); }
 .badge-gray   { background: var(--color-surface-alt); color: var(--color-text-muted); }
+/* legacy-design: seit der Migration von angebote/index.ejs (nutzte badge-orange
+   für "Abgelaufen", jetzt .status-badge.overdue) nirgends mehr referenziert. */
 .badge-orange { background: var(--status-open-bg); color: var(--status-open-fg); }
 
 /* legacy-design: bereits vor dem Redesign in keiner View referenziert (grep
