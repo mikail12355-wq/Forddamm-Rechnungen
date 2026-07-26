@@ -1,9 +1,16 @@
+<%
+  // "Überfällig" rein visuell abgeleitet (offen & Rechnungsdatum > 30 Tage),
+  // dieselbe Regel wie in der Rechnungen-Übersicht — keine Schema-Änderung.
+  const isOverdue = invoice.paid != 1 && (Date.now() - new Date(invoice.date).getTime()) / 86400000 > 30;
+%>
 <div class="page-header">
   <h2>Rechnung Nr. <%= invoice.invoice_number %>
     <% if (invoice.paid == 1) { %>
-      <span class="badge badge-green" style="vertical-align:middle;margin-left:8px">Bezahlt</span>
+      <span class="status-badge status-badge--inline paid">Bezahlt</span>
+    <% } else if (isOverdue) { %>
+      <span class="status-badge status-badge--inline overdue">Überfällig</span>
     <% } else { %>
-      <span class="badge badge-orange" style="vertical-align:middle;margin-left:8px">Offen</span>
+      <span class="status-badge status-badge--inline open">Offen</span>
     <% } %>
   </h2>
   <div class="page-header-actions">
@@ -74,33 +81,33 @@
     <thead>
       <tr>
         <th>Artikel</th>
-        <th style="text-align:center">Menge</th>
-        <th style="text-align:right">Einzelpreis, netto</th>
-        <th style="text-align:right">Gesamtpreis, netto</th>
+        <th class="center">Menge</th>
+        <th class="num">Einzelpreis, netto</th>
+        <th class="num">Gesamtpreis, netto</th>
       </tr>
     </thead>
     <tbody>
       <% items.forEach(item => { %>
       <tr>
         <td><%= item.article_name %></td>
-        <td style="text-align:center"><%= item.quantity %></td>
-        <td style="text-align:right"><%= item.unit_price.toFixed(2).replace('.',',') %> €</td>
-        <td style="text-align:right"><%= (item.quantity * item.unit_price).toFixed(2).replace('.',',') %> €</td>
+        <td class="center"><%= item.quantity %></td>
+        <td class="num"><%= item.unit_price.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= (item.quantity * item.unit_price).toFixed(2).replace('.',',') %> €</td>
       </tr>
       <% }) %>
     </tbody>
     <tfoot>
       <tr class="total-row">
         <td colspan="3">Gesamtbetrag, netto</td>
-        <td style="text-align:right"><%= totalNetto.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= totalNetto.toFixed(2).replace('.',',') %> €</td>
       </tr>
       <tr class="total-row">
         <td colspan="3">+ 7% USt</td>
-        <td style="text-align:right"><%= ust.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= ust.toFixed(2).replace('.',',') %> €</td>
       </tr>
       <tr class="total-row total-final">
         <td colspan="3">Gesamtbetrag, brutto</td>
-        <td style="text-align:right"><%= totalBrutto.toFixed(2).replace('.',',') %> €</td>
+        <td class="num"><%= totalBrutto.toFixed(2).replace('.',',') %> €</td>
       </tr>
     </tfoot>
   </table>
@@ -132,7 +139,7 @@
     </button>
   </form>
   <% if (invoice.paid == 1 && invoice.paid_at) { %>
-    <span style="font-size:0.85rem;color:#065f46;font-weight:600">Bezahlt am <%= new Date(invoice.paid_at).toLocaleDateString('de-DE') %></span>
+    <span class="text-paid">Bezahlt am <%= new Date(invoice.paid_at).toLocaleDateString('de-DE') %></span>
   <% } %>
   <form action="/rechnungen/<%= invoice.id %>/loeschen" method="POST" onsubmit="return confirm('Rechnung wirklich löschen?')">
     <button type="submit" class="btn-danger">Rechnung löschen</button>
