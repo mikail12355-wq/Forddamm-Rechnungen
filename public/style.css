@@ -378,6 +378,8 @@ body {
 .action-links { display: flex; gap: 12px; align-items: center; }
 .action-links a { color: var(--gold); text-decoration: none; font-size: 0.85rem; font-weight: 700; }
 .action-links a:hover { text-decoration: underline; }
+/* legacy-design: alle Views wurden auf .rd-empty-state umgestellt (grep über
+   views/ liefert keinen Treffer mehr für class="empty-state"). */
 .empty-state { color: var(--color-text-muted); padding: 24px 0; }
 .badge { display: inline-block; padding: 2px 9px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; }
 /* Statusfarben-Quelle: dieselben --status-*-Tokens wie .paid-toggle-- und
@@ -535,6 +537,14 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
   gap: 12px;
   box-shadow: var(--shadow);
 }
+/* legacy-design: .filter-group/.filter-label/.filter-months/.filter-pill(*)
+   waren die Bausteine der alten 3-Zeilen-Jahr/Quartal/Monat-Pillreihen.
+   Nach der Migration von invoices/index.ejs, angebote/index.ejs und
+   dashboard.ejs auf .toolbar/.period-popover/.rd-pill referenziert kein
+   View mehr die Klasse "filter-pill" (geprüft per grep über views/,
+   0 Treffer, auch nicht als Teil von filter-pill--open/--paid). Nicht
+   gelöscht, bis freigegeben. .filter-bar selbst bleibt aktiv (einfache
+   <select>-Filter in mitarbeiter/tageskasse/uebersicht). */
 .filter-group {
   display: flex;
   align-items: center;
@@ -568,9 +578,6 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
 }
 .filter-pill:hover { border-color: var(--gold); color: var(--gold); }
 .filter-pill.active { background: var(--gold); border-color: var(--gold); color: #fff; }
-/* legacy-design: seit der Migration von invoices/index.ejs auf .status-segmented
-   nirgends mehr referenziert (geprüft per grep über views/). Nicht löschen,
-   bis freigegeben. */
 .filter-pill--open.active { background: var(--status-open-border); border-color: var(--status-open-border); }
 .filter-pill--paid.active { background: var(--status-paid-border); border-color: var(--status-paid-border); }
 
@@ -584,6 +591,8 @@ body.login-page { display: block; background: var(--warm); min-height: 100vh; di
 }
 .btn-export:hover { background: var(--mid); }
 
+/* legacy-design: seit der Migration von invoices/index.ejs und
+   angebote/index.ejs auf .toolbar-summary nirgends mehr referenziert. */
 .invoices-summary {
   display: flex; gap: 20px; flex-wrap: wrap;
   font-size: 0.85rem; color: var(--mid);
