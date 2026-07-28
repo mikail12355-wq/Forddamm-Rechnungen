@@ -20,6 +20,7 @@
     "express-session": "^1.18.0",
     "memorystore": "^1.6.8",
     "multer": "^2.1.1",
+    "nodemailer": "^9.0.3",
     "pdf-parse": "^1.1.4",
     "pdfkit": "^0.15.0"
   },

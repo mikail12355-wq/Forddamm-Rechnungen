@@ -145,3 +145,140 @@
     <button type="submit" class="btn-danger">Rechnung löschen</button>
   </form>
 </div>
+
+<!-- ── E-MAIL-VERSAND ─────────────────────────────────────────────────────── -->
+<div class="card">
+  <h3 class="card-title">E-Mail-Versand</h3>
+
+  <% if (!invoice.customer_email) { %>
+    <p class="text-muted" style="margin-bottom:14px">
+      Für diesen Kunden ist keine E-Mail-Adresse hinterlegt.
+      <% if (invoice.customer_id) { %><a href="/kunden/<%= invoice.customer_id %>/bearbeiten" class="link">Jetzt eintragen →</a><% } %>
+    </p>
+  <% } %>
+  <% if (emailDryRun) { %>
+    <p class="text-muted" style="margin-bottom:14px;font-size:var(--text-xs)">
+      ℹ Dry-Run-Modus aktiv: E-Mails werden nicht wirklich versendet, sondern als Datei unter <code>data/email-previews/</code> gespeichert (siehe <code>.env.example</code>, <code>SMTP_HOST</code> setzen für echten Versand).
+    </p>
+  <% } %>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+    <button type="button" class="btn-secondary" onclick="openEmailModal('invoice')" <%= !invoice.customer_email ? 'disabled' : '' %>>✉ Rechnung senden</button>
+    <button type="button" class="btn-secondary" onclick="openEmailModal('reminder')" <%= (!invoice.customer_email || invoice.paid == 1) ? 'disabled' : '' %>>⏰ Erinnerung senden</button>
+    <button type="button" class="btn-secondary" onclick="openEmailModal('dunning')" <%= (!invoice.customer_email || invoice.paid == 1) ? 'disabled' : '' %>>⚠ Mahnung senden</button>
+  </div>
+
+  <% if (emails.length === 0) { %>
+    <p class="text-muted" style="font-size:var(--text-sm)">Noch keine E-Mail zu dieser Rechnung versendet.</p>
+  <% } else { %>
+    <div class="email-history">
+      <% const emailTypeLabels = { invoice: 'Rechnung', reminder: 'Erinnerung', dunning: 'Mahnung' }; %>
+      <% emails.forEach(e => { %>
+        <div class="email-history-row">
+          <span class="status-badge <%= e.status === 'sent' ? 'paid' : 'overdue' %>"><%= emailTypeLabels[e.type] || e.type %></span>
+          <span>
+            <%= e.status === 'sent' ? 'versendet' : 'fehlgeschlagen' %> am
+            <%= new Date(e.sent_at).toLocaleDateString('de-DE') %> um
+            <%= new Date(e.sent_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) %>
+            <% if (e.status === 'sent') { %>an <strong><%= e.recipient %></strong><% } %>
+          </span>
+          <% if (e.status !== 'sent' && e.error_message) { %>
+            <span class="text-overdue" style="font-size:var(--text-xs)"><%= e.error_message %></span>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- ── E-MAIL-VORSCHAU-MODAL ──────────────────────────────────────────────── -->
+<div id="email-modal" class="email-modal" style="display:none">
+  <div class="email-modal-box">
+    <h3 id="email-modal-title" class="card-title">E-Mail senden</h3>
+    <div id="email-modal-warning" class="email-modal-warning" style="display:none"></div>
+
+    <div class="form-grid" style="margin-bottom:12px">
+      <div class="form-group">
+        <label>Empfänger</label>
+        <div id="email-modal-to" style="font-weight:700;min-height:22px">Lädt …</div>
+      </div>
+      <div class="form-group">
+        <label>Betreff</label>
+        <div id="email-modal-subject" style="font-weight:700;min-height:22px"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Vorschau</label>
+      <iframe id="email-modal-frame" class="email-modal-frame" title="E-Mail-Vorschau"></iframe>
+    </div>
+
+    <div id="email-modal-error" class="flash flash-error" style="display:none;margin-top:12px"></div>
+
+    <form id="email-modal-form" method="POST" action="">
+      <input type="hidden" name="type" id="email-modal-type" />
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button type="submit" class="btn-primary" id="email-modal-submit">Jetzt senden</button>
+        <button type="button" class="btn-ghost" onclick="closeEmailModal()">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const EMAIL_MODAL_LABELS = { invoice: 'Rechnung senden', reminder: 'Erinnerung senden', dunning: 'Mahnung senden' };
+const EMAIL_REMINDER_SENT = <%= reminderSent ? 'true' : 'false' %>;
+const EMAIL_INVOICE_ID = <%= invoice.id %>;
+
+async function openEmailModal(type) {
+  const modal     = document.getElementById('email-modal');
+  const title     = document.getElementById('email-modal-title');
+  const warning   = document.getElementById('email-modal-warning');
+  const toEl      = document.getElementById('email-modal-to');
+  const subjectEl = document.getElementById('email-modal-subject');
+  const frame     = document.getElementById('email-modal-frame');
+  const errorEl   = document.getElementById('email-modal-error');
+  const form      = document.getElementById('email-modal-form');
+  const typeInput = document.getElementById('email-modal-type');
+
+  title.textContent = EMAIL_MODAL_LABELS[type] || 'E-Mail senden';
+  errorEl.style.display = 'none';
+  toEl.textContent = 'Lädt …';
+  subjectEl.textContent = '';
+  frame.srcdoc = '';
+  if (type === 'dunning' && !EMAIL_REMINDER_SENT) {
+    warning.textContent = 'Hinweis: Für diese Rechnung wurde bisher keine Erinnerung versendet.';
+    warning.style.display = 'block';
+  } else {
+    warning.style.display = 'none';
+  }
+  form.action = `/rechnungen/${EMAIL_INVOICE_ID}/email/senden`;
+  typeInput.value = type;
+  modal.style.display = 'flex';
+
+  try {
+    const res = await fetch(`/rechnungen/${EMAIL_INVOICE_ID}/email-vorschau?type=${type}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Vorschau fehlgeschlagen.');
+    toEl.textContent = data.to || '— keine E-Mail-Adresse hinterlegt —';
+    subjectEl.textContent = data.subject;
+    frame.srcdoc = data.html;
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  }
+}
+
+function closeEmailModal() {
+  document.getElementById('email-modal').style.display = 'none';
+}
+
+// Von der Rechnungsliste per Link "?email=invoice|reminder|dunning" direkt
+// mit geöffnetem Modal starten (kompakte Aktion, ohne die Listenansicht mit
+// drei Buttons pro Zeile zu überladen).
+(function () {
+  const params = new URLSearchParams(location.search);
+  const type = params.get('email');
+  if (type && EMAIL_MODAL_LABELS[type]) openEmailModal(type);
+})();
+</script>

@@ -11,6 +11,10 @@
       <input type="text" name="name" value="<%= customer ? customer.name : '' %>" required />
     </div>
     <div class="form-group" style="max-width:400px">
+      <label>E-Mail <span class="label-optional">(für Rechnungsversand)</span></label>
+      <input type="email" name="email" value="<%= customer ? customer.email : '' %>" placeholder="buchhaltung@kunde.de" />
+    </div>
+    <div class="form-group" style="max-width:400px">
       <label>Kostenstellen-Nr.</label>
       <input type="text" name="cost_center" value="<%= customer ? customer.cost_center : '' %>" placeholder="z.B. GS Berlin  1010102002" />
     </div>

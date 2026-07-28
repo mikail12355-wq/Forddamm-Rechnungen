@@ -1,0 +1,41 @@
+<%
+  const emailTitle = `Mahnung — Rechnung Nr. ${invoice.invoice_number} — ${company.name}`;
+%>
+<%- include('_header', { emailTitle }) %>
+
+<p style="margin:0 0 16px;">Sehr geehrte(r) <%= customerName %>,</p>
+
+<p style="margin:0 0 16px;">
+  <% if (reminderSent) { %>trotz vorheriger Zahlungserinnerung ist<% } else { %>leider ist<% } %>
+  für Rechnung Nr. <strong><%= invoice.invoice_number %></strong>
+  vom <%= fmtDate(invoice.date) %>, fällig am <strong><%= fmtDate(dueDate) %></strong>,
+  bei uns bislang kein Zahlungseingang zu verzeichnen. Wir bitten Sie hiermit
+  förmlich um Ausgleich des offenen Betrags.
+</p>
+
+<%- include('_summary-box', { invoice, totalBrutto, dueDate, paymentTermDays, fmtEUR, fmtDate }) %>
+
+<% if (dunningFee > 0) { %>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fbe2de;border:1px solid #c94a30;border-radius:8px;margin:16px 0;">
+  <tr>
+    <td style="padding:12px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#b23a22;">
+      Für diese Mahnung wird eine Mahngebühr in Höhe von <strong><%= fmtEUR(dunningFee) %></strong>
+      fällig, sofern der Ausgleich nicht innerhalb von 7 Tagen erfolgt.
+    </td>
+  </tr>
+</table>
+<% } %>
+
+<%- include('_payment-info', { invoice, company }) %>
+
+<p style="margin:16px 0 0;">
+  Sollte die Zahlung zwischenzeitlich erfolgt sein, betrachten Sie dieses Schreiben
+  bitte als gegenstandslos. Bei Rückfragen wenden Sie sich bitte umgehend an uns.
+</p>
+
+<p style="margin:20px 0 0;">
+  Mit freundlichen Grüßen<br />
+  <strong><%= company.owner || company.name %></strong>
+</p>
+
+<%- include('_footer', { company }) %>

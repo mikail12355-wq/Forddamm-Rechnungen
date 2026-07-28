@@ -1,0 +1,29 @@
+<%
+  const emailTitle = `Zahlungserinnerung — Rechnung Nr. ${invoice.invoice_number} — ${company.name}`;
+%>
+<%- include('_header', { emailTitle }) %>
+
+<p style="margin:0 0 16px;">Guten Tag <%= customerName %>,</p>
+
+<p style="margin:0 0 16px;">
+  eine kurze freundliche Erinnerung: für Rechnung Nr. <strong><%= invoice.invoice_number %></strong>
+  vom <%= fmtDate(invoice.date) %> ist bei uns noch kein Zahlungseingang verzeichnet.
+  Vermutlich ist das einfach untergegangen — die Rechnung finden Sie zur Sicherheit
+  nochmal als PDF im Anhang.
+</p>
+
+<%- include('_summary-box', { invoice, totalBrutto, dueDate, paymentTermDays, fmtEUR, fmtDate }) %>
+
+<%- include('_payment-info', { invoice, company }) %>
+
+<p style="margin:16px 0 0;">
+  Falls Sie die Zahlung bereits veranlasst haben, betrachten Sie diese Erinnerung
+  bitte als gegenstandslos. Bei Fragen antworten Sie gerne direkt auf diese E-Mail.
+</p>
+
+<p style="margin:20px 0 0;">
+  Mit freundlichen Grüßen<br />
+  <strong><%= company.owner || company.name %></strong>
+</p>
+
+<%- include('_footer', { company }) %>

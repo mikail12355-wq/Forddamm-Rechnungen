@@ -121,6 +121,20 @@ async function initCompanyDB(db) {
   await db.execute("ALTER TABLE invoices ADD COLUMN payment_method TEXT DEFAULT 'transfer'").catch(() => {});
   await db.execute("ALTER TABLE invoices ADD COLUMN paid INTEGER DEFAULT 0").catch(() => {});
   await db.execute("ALTER TABLE invoices ADD COLUMN paid_at TEXT DEFAULT ''").catch(() => {});
+  await db.execute("ALTER TABLE customers ADD COLUMN email TEXT DEFAULT ''").catch(() => {});
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS invoice_emails (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+      type TEXT NOT NULL,
+      recipient TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      status TEXT NOT NULL,
+      error_message TEXT DEFAULT '',
+      sent_at TEXT DEFAULT (datetime('now'))
+    )
+  `).catch(() => {});
+  await db.execute("CREATE INDEX IF NOT EXISTS idx_invoice_emails_invoice_id ON invoice_emails(invoice_id)").catch(() => {});
   await db.execute(`
     CREATE TABLE IF NOT EXISTS daily_cash (
       id            INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,0 +1,33 @@
+<!--
+  Gemeinsamer E-Mail-Footer. Erwartet: company (name, owner, street, zip, city,
+  iban, bic, tax_number — dieselben Felder wie in services/pdf.js).
+-->
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="padding:20px 32px;background-color:#f3e9d8;border-top:1px solid #e8d9c3;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#7a6a57;line-height:1.6;">
+            <strong style="color:#2b1e0f;"><%= company.name %></strong><br />
+            <% if (company.owner) { %><%= company.owner %> &middot; <% } %>
+            <%= company.street %>, <%= company.zip %> <%= company.city %>
+            <% if (company.tax_number) { %><br />SteuerNr. <%= company.tax_number %><% } %>
+            <% if (company.iban) { %><br />IBAN <%= company.iban %><% if (company.bic) { %> &middot; BIC <%= company.bic %><% } %><% } %>
+          </td>
+        </tr>
+
+      </table>
+
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+        <tr>
+          <td style="padding:16px 8px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#a89684;">
+            Diese E-Mail wurde automatisch von <%= company.name %> versendet.
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>

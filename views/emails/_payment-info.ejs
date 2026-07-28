@@ -1,0 +1,17 @@
+<!-- Zahlungsinformationen, identisch zur PDF-Rechnung. Erwartet: invoice, company. -->
+<% if (invoice.payment_method !== 'cash' && company.iban) { %>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
+  <tr>
+    <td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#7a6a57;padding-bottom:6px;">
+      Bitte überweisen Sie den Betrag auf folgendes Konto:
+    </td>
+  </tr>
+  <tr>
+    <td style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#2b1e0f;line-height:1.8;">
+      <strong>IBAN:</strong> <%= company.iban %><br />
+      <% if (company.bic) { %><strong>BIC:</strong> <%= company.bic %><br /><% } %>
+      <strong>Inhaber:</strong> <%= company.owner %>
+    </td>
+  </tr>
+</table>
+<% } %>

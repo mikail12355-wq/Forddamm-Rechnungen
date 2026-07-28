@@ -3,6 +3,9 @@ const router = express.Router();
 const { PassThrough } = require('stream');
 const archiver = require('archiver');
 const generatePDF = require('../services/pdf');
+const { sendInvoiceEmail, previewInvoiceEmail, isDryRun } = require('../services/email');
+
+const EMAIL_TYPES = ['invoice', 'reminder', 'dunning'];
 
 const w = fn => (req, res, next) => fn(req, res, next).catch(next);
 
@@ -169,11 +172,14 @@ router.post('/neu', w(async (req, res) => {
 router.get('/:id', w(async (req, res) => {
   const db = req.db;
   const vatRate = req.session.user?.company?.vat_rate ?? 0.07;
-  const invRes = await db.execute(`
-    SELECT i.*, c.name as customer_name, c.billing_name, c.billing_street, c.billing_zip, c.billing_city,
-      c.delivery_name, c.delivery_street, c.delivery_zip, c.delivery_city
-    FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.id = ?
-  `, [+req.params.id]);
+  const [invRes, emailsRes] = await Promise.all([
+    db.execute(`
+      SELECT i.*, c.name as customer_name, c.email as customer_email, c.billing_name, c.billing_street, c.billing_zip, c.billing_city,
+        c.delivery_name, c.delivery_street, c.delivery_zip, c.delivery_city
+      FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.id = ?
+    `, [+req.params.id]),
+    db.execute('SELECT * FROM invoice_emails WHERE invoice_id = ? ORDER BY sent_at DESC', [+req.params.id])
+  ]);
   const invoice = invRes.rows[0];
   if (!invoice) { req.flash('error', 'Rechnung nicht gefunden.'); return res.redirect('/rechnungen'); }
 
@@ -183,7 +189,9 @@ router.get('/:id', w(async (req, res) => {
   const ust = totalNetto * vatRate;
   res.render('invoices/view', {
     title: `Rechnung Nr. ${invoice.invoice_number}`, invoice, items,
-    totalNetto, ust, totalBrutto: totalNetto + ust, vatRate
+    totalNetto, ust, totalBrutto: totalNetto + ust, vatRate,
+    emails: emailsRes.rows, emailDryRun: isDryRun(),
+    reminderSent: emailsRes.rows.some(e => e.type === 'reminder' && e.status === 'sent')
   });
 }));
 
@@ -201,6 +209,58 @@ router.get('/:id/pdf', w(async (req, res) => {
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename=Rechnung-${invoice.invoice_number}.pdf`);
   generatePDF(invoice, itemsRes.rows, res, req.session.user?.company);
+}));
+
+// ─── E-MAIL-VORSCHAU (Vorschau-Dialog vor dem Versand) ─────────────────────────
+router.get('/:id/email-vorschau', w(async (req, res) => {
+  const db = req.db;
+  const { type } = req.query;
+  if (!EMAIL_TYPES.includes(type)) return res.status(400).json({ error: 'Unbekannter E-Mail-Typ.' });
+
+  const { invoice, items } = await loadInvoiceForEmail(db, req.params.id);
+  if (!invoice) return res.status(404).json({ error: 'Rechnung nicht gefunden.' });
+
+  const customer = { name: invoice.customer_name, email: invoice.customer_email };
+  const company = req.session.user?.company;
+  const reminderSent = await hasReminderBeenSent(db, req.params.id);
+  try {
+    const preview = await previewInvoiceEmail({ type, invoice, items, customer, company, reminderSent });
+    res.json(preview);
+  } catch (err) {
+    res.status(500).json({ error: 'Vorschau konnte nicht erzeugt werden: ' + err.message });
+  }
+}));
+
+// ─── E-MAIL SENDEN (Rechnung / Erinnerung / Mahnung) ───────────────────────────
+router.post('/:id/email/senden', w(async (req, res) => {
+  const db = req.db;
+  const { type } = req.body;
+  if (!EMAIL_TYPES.includes(type)) {
+    req.flash('error', 'Unbekannter E-Mail-Typ.');
+    return res.redirect(`/rechnungen/${req.params.id}`);
+  }
+
+  const { invoice, items } = await loadInvoiceForEmail(db, req.params.id);
+  if (!invoice) { req.flash('error', 'Rechnung nicht gefunden.'); return res.redirect('/rechnungen'); }
+
+  const customer = { name: invoice.customer_name, email: invoice.customer_email };
+  const company = req.session.user?.company;
+  const reminderSent = await hasReminderBeenSent(db, req.params.id);
+  const result = await sendInvoiceEmail({ type, invoice, items, customer, company, reminderSent });
+
+  await db.execute(
+    `INSERT INTO invoice_emails (invoice_id, type, recipient, subject, status, error_message)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [+req.params.id, type, result.to || '', result.subject || '', result.status, result.error || '']
+  );
+
+  const labels = { invoice: 'Rechnung', reminder: 'Zahlungserinnerung', dunning: 'Mahnung' };
+  if (result.status === 'sent') {
+    req.flash('success', `${labels[type]} wurde an ${result.to} versendet${isDryRun() ? ' (Dry-Run — siehe Konsole/data/email-previews/)' : ''}.`);
+  } else {
+    req.flash('error', `${labels[type]} konnte nicht versendet werden: ${result.error}`);
+  }
+  res.redirect(`/rechnungen/${req.params.id}`);
 }));
 
 router.get('/:id/bearbeiten', w(async (req, res) => {
@@ -278,6 +338,28 @@ router.post('/:id/loeschen', w(async (req, res) => {
 }));
 
 // ─── HILFSFUNKTIONEN ──────────────────────────────────────────────────────────
+// Lädt Rechnung + Positionen für den E-Mail-Versand (Vorschau und Senden
+// brauchen exakt dieselben Daten wie GET /:id).
+async function loadInvoiceForEmail(db, id) {
+  const invRes = await db.execute(`
+    SELECT i.*, c.name as customer_name, c.email as customer_email, c.billing_name, c.billing_street, c.billing_zip, c.billing_city,
+      c.delivery_name, c.delivery_street, c.delivery_zip, c.delivery_city
+    FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.id = ?
+  `, [+id]);
+  const invoice = invRes.rows[0];
+  if (!invoice) return { invoice: null, items: [] };
+  const itemsRes = await db.execute('SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY sort_order', [invoice.id]);
+  return { invoice, items: itemsRes.rows };
+}
+
+async function hasReminderBeenSent(db, invoiceId) {
+  const r = await db.execute(
+    "SELECT 1 FROM invoice_emails WHERE invoice_id = ? AND type = 'reminder' AND status = 'sent' LIMIT 1",
+    [+invoiceId]
+  );
+  return !!r.rows[0];
+}
+
 function queryInvoices(db, { search, sort = 'desc', status = 'all', year = 'all', period = 'all' }) {
   const order = sort === 'asc' ? 'ASC' : 'DESC';
   let sql = `
