@@ -17,7 +17,7 @@ const fmtEUR  = n => Number(n).toFixed(2).replace('.', ',') + ' €';
 const fmtDate = d => d ? new Date(d).toLocaleDateString('de-DE') : '';
 
 function isDryRun() {
-  return !process.env.SMTP_HOST;
+  return !process.env.RESEND_API_KEY && !process.env.SMTP_HOST;
 }
 
 let transport = null;
@@ -31,6 +31,29 @@ function getTransport() {
     });
   }
   return transport;
+}
+
+// Versand über Resends HTTP-API (statt SMTP). Manche PaaS-Hoster (u.a. Render
+// Free-Tier, siehe README/Commit-Historie) blockieren ausgehendes SMTP auf
+// Port 465/587 stillschweigend (die Verbindung hängt, statt einen Fehler zu
+// werfen) — reines HTTPS auf Port 443 ist davon nicht betroffen. Wird
+// verwendet, sobald RESEND_API_KEY gesetzt ist; SMTP bleibt als Alternative
+// für andere Provider/Umgebungen erhalten.
+async function sendViaResendApi({ to, from, replyTo, subject, html, pdfBuffer, filename }) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from, to: [to], reply_to: replyTo || undefined, subject, html,
+      attachments: [{ filename, content: pdfBuffer.toString('base64') }],
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || `Resend-API-Fehler (HTTP ${res.status})`);
+  return data;
 }
 
 // PDF-Erzeugung folgt exakt dem Muster aus routes/invoices.js (ZIP-Export):
@@ -120,15 +143,24 @@ async function sendInvoiceEmail({ type, invoice, items, customer, company, remin
     return { status: 'sent', to, subject: rendered.subject };
   }
 
+  const from = `"${process.env.EMAIL_FROM_NAME || company?.name || 'Rechnungsversand'}" <${process.env.EMAIL_FROM_ADDRESS}>`;
+  const filename = `Rechnung-${invoice.invoice_number}.pdf`;
+
   try {
-    await getTransport().sendMail({
-      from: `"${process.env.EMAIL_FROM_NAME || company?.name || 'Rechnungsversand'}" <${process.env.EMAIL_FROM_ADDRESS}>`,
-      to,
-      replyTo: process.env.EMAIL_REPLY_TO || undefined,
-      subject: rendered.subject,
-      html: rendered.html,
-      attachments: [{ filename: `Rechnung-${invoice.invoice_number}.pdf`, content: pdfBuffer }],
-    });
+    if (process.env.RESEND_API_KEY) {
+      await sendViaResendApi({
+        to, from, replyTo: process.env.EMAIL_REPLY_TO,
+        subject: rendered.subject, html: rendered.html, pdfBuffer, filename,
+      });
+    } else {
+      await getTransport().sendMail({
+        from, to,
+        replyTo: process.env.EMAIL_REPLY_TO || undefined,
+        subject: rendered.subject,
+        html: rendered.html,
+        attachments: [{ filename, content: pdfBuffer }],
+      });
+    }
     return { status: 'sent', to, subject: rendered.subject };
   } catch (err) {
     return { status: 'failed', to, subject: rendered.subject, error: err.message };
