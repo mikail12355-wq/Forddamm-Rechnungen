@@ -83,7 +83,7 @@ async function saveCustomerPrices(db, customerId, body) {
     const raw = body[`price_article_${article.id}`];
     if (!raw || !String(raw).trim()) continue;
     const price = parseFloat(String(raw).replace(',', '.'));
-    if (!isNaN(price) && price > 0) {
+    if (!isNaN(price) && price !== 0) {
       stmts.push({
         sql: 'INSERT OR REPLACE INTO customer_prices (customer_id, article_id, unit_price) VALUES (?, ?, ?)',
         args: [customerId, article.id, price]

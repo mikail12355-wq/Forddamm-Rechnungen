@@ -15,7 +15,7 @@ router.post('/neu', async (req, res) => {
   const db = req.db;
   const { name, unit_price } = req.body;
   const price = parseFloat(String(unit_price).replace(',', '.'));
-  if (!name?.trim() || isNaN(price) || price <= 0) { req.flash('error', 'Name und gültiger Preis sind erforderlich.'); return res.redirect('/artikel/neu'); }
+  if (!name?.trim() || isNaN(price) || price === 0) { req.flash('error', 'Name und gültiger Preis sind erforderlich.'); return res.redirect('/artikel/neu'); }
   await db.execute('INSERT INTO articles (name, unit_price) VALUES (?, ?)', [name.trim(), price]);
   req.flash('success', `Artikel "${name}" wurde angelegt.`);
   res.redirect('/artikel');
@@ -33,7 +33,7 @@ router.post('/:id/bearbeiten', async (req, res) => {
   const db = req.db;
   const { name, unit_price, active } = req.body;
   const price = parseFloat(String(unit_price).replace(',', '.'));
-  if (!name?.trim() || isNaN(price) || price <= 0) { req.flash('error', 'Name und gültiger Preis sind erforderlich.'); return res.redirect(`/artikel/${req.params.id}/bearbeiten`); }
+  if (!name?.trim() || isNaN(price) || price === 0) { req.flash('error', 'Name und gültiger Preis sind erforderlich.'); return res.redirect(`/artikel/${req.params.id}/bearbeiten`); }
   await db.execute('UPDATE articles SET name=?, unit_price=?, active=? WHERE id=?', [name.trim(), price, active ? 1 : 0, +req.params.id]);
   req.flash('success', `Artikel "${name}" aktualisiert.`);
   res.redirect('/artikel');
