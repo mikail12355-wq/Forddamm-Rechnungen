@@ -411,8 +411,8 @@ function parseItems(item_name, item_qty, item_price) {
     name:  n?.trim(),
     qty:   parseFloat(qtys[i])  || 0,
     price: parseFloat(String(prices[i]).replace(',', '.')) || 0
-  // Negative Preise sind erlaubt (z. B. Gutschrift/Ausgleich für eine Vorrechnung)
-  })).filter(it => it.name && it.qty > 0 && it.price !== 0);
+  // Negative Mengen und Preise sind erlaubt (z. B. Gutschrift/Ausgleich für eine Vorrechnung)
+  })).filter(it => it.name && it.qty !== 0 && it.price !== 0);
 }
 
 module.exports = router;

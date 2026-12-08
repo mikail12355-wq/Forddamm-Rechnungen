@@ -139,7 +139,7 @@ document.querySelectorAll('.flash').forEach(el => {
                placeholder="z.B. Hose kürzen" required
                style="display:${showNameInput ? 'block' : 'none'}" />
       </div>
-      <input type="number" name="item_qty"   class="inp-qty"   value="${qty}" min="0.5" step="0.5" required />
+      <input type="number" name="item_qty"   class="inp-qty"   value="${qty}" step="0.5" required />
       <input type="text"   name="item_price" class="inp-price" value="${priceFormatted}" placeholder="0,00" required />
       <div class="item-total">—</div>
       <button type="button" class="remove-row" title="Entfernen">×</button>
